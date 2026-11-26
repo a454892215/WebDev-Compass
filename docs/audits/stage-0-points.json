@@ -69,7 +69,7 @@
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-4",
       "result": "passed",
       "review": {
-        "theory": "2026-11-26专项复核：补请求网页/目标服务器双向CORS表；修正fetch失败位置、SOP/CSRF案例、原生请求边界、代理目标路径及按钮说明。其余四部分及2026-11-24浏览器证据复用，范围见stage-0-review.md。 同日追加：区分读取Cookie、浏览器按策略携带目标Cookie与CORS读取响应；补五步流程、HttpOnly和SameSite等限制，明确新Cookie场景未实测。",
+        "theory": "2026-11-26专项复核：补请求网页/目标服务器双向CORS表；修正fetch失败位置、SOP/CSRF案例、原生请求边界、代理目标路径及按钮说明。其余四部分及2026-11-24浏览器证据复用，范围见stage-0-review.md。 同日追加：区分读取Cookie、浏览器按策略携带目标Cookie与CORS读取响应；补五步流程、HttpOnly和SameSite等限制，明确新Cookie场景未实测。 增加至0.3.4会话概念与移动端对照的链接。",
         "example": "替换外网误标同源演示，双端口同源/允许CORS/拒绝CORS三分支实测。",
         "exercise": "origin逐项比较及错误分类具体。",
         "practice": "跨源成功不等于同源，有对应证据任务。"
@@ -259,7 +259,7 @@
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-3-4",
       "result": "passed",
       "review": {
-        "theory": "修正持久性绝对说法，补same-site/origin、HttpOnly和credentials限制。",
+        "theory": "修正持久性绝对说法，补same-site/origin、HttpOnly和credentials限制。 2026-11-26专项复核：新增服务端Session记录/Session ID/Token/Cookie职责、HTTP头方向及Android/Flutter登录对照，修正JWT与会话状态的绝对表述；模拟与未测边界见stage-0-review.md。",
         "example": "标签页独立/刷新/localStorage实测，补可见label；HttpOnly未假称JS验证。",
         "exercise": "仅测试键且涵盖副本/共享误判。",
         "practice": "Session/Storage职责和凭据边界对应。"

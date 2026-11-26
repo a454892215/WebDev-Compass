@@ -206,3 +206,14 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright-core/index.mjs node learning/2-ex
 - R08/R09：本轮仅改 Markdown 与审查记录，执行正文链接、四部分结构、阶段 0 验收记录及差异检查。未更改 HTML/服务或运行逻辑；2026-11-24 stage-0-browser.json 仅复用于原有本地 CORS 读取行为，不作为新 Cookie 场景的实测证据。本轮没有浏览器重跑、真实银行请求或真实学习者试学。
 
 来源：Modern Web Guidance Security 的 CORS 正文、MDN Using Fetch 的 Including credentials 与 Making cross-origin requests、MDN Set-Cookie 的 Domain/HttpOnly/SameSite 等属性（正文已列出链接）。
+
+## 2026-11-26：0.3.4 Cookie、Session 与 Token 职责专项复核
+
+按 R01–R09 增量复核 0.3.4，0.1.4 增加指向概念正文的链接；其余内容沿用原审查，不表示本轮重新实测全阶段。
+
+- R02/R03：用“客户端会话 ID → 服务端 Redis/数据库记录”解释传统服务端 Session；对照 Android/Flutter 的保存 Token、拦截器携带凭据、服务器验证、退出流程。区分整个 Session 机制、Session 记录、Session ID/Token 和 Cookie，未声称客户端不存在广义会话概念。
+- R03/R07：明确 Set-Cookie 响应头与 Cookie 请求头，sid 是应用名称；修正 Session 作用范围“随 Cookie 策略”及“JWT 必然无服务端状态”的简化表述。随机 Token 也可对应服务端会话，JWT 与 Cookie/Bearer 的组合互不排斥；具体服务端验证不由客户端携带方式决定。
+- R01/R04/R05/R06：编号及四部分映射不变。已对照 0.3.4 的存储示例代码、独立练习和综合任务，仍对应 Cookie/Storage 与服务端 Session 的边界。正文标明现有 HTML 没有实现登录或 Redis/Session；新增结构和移动端流程为机制示意，不声称新增可运行认证系统。0.1.4 仅补导航，不改变原请求演示。
+- R08/R09：本轮进行文案复核、链接、四部分结构、阶段 0 验收记录和差异检查；HTML、服务及运行代码未改，既有存储/CORS 的 2026-11-24 浏览器证据仅按原范围复用。没有本轮浏览器、移动端真机或真实登录测试，未把原理示意记为实测。
+
+来源：Modern Web Guidance Security / Secure Cookies、MDN HTTP Cookies、OWASP Session Management（正文已列链接）。阶段 5 的 5.2.1/5.2.3 既有会话轮换、撤销和登录恢复说明已对照阅读，本次不重复扩写。

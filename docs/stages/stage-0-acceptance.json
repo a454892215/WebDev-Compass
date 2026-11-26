@@ -4,8 +4,8 @@
   "stage": 0,
   "initialStatus": "failed",
   "status": "passed",
-  "reviewedAt": "2026-11-26T11:20:24.079233+00:00",
-  "sourceFingerprint": "f6281f37d46ac19507f8b00211f914e782d4c6951d6404c7a5aa5e64c7da49a1",
+  "reviewedAt": "2026-11-26T11:39:02.903610+00:00",
+  "sourceFingerprint": "6c35038e1b7d92d973b688ed35eab458436617f6b834327d852144c9cb040da2",
   "criteria": [
     {
       "id": "R01",
@@ -117,6 +117,12 @@
       "blocking": true,
       "status": "closed",
       "resolution": "补三类行为对照、恶意网页发起请求及浏览器自动携带目标Cookie的五步过程、凭据与Cookie策略限制；专项复核及未实测范围见docs/audits/stage-0-review.md。"
+    },
+    {
+      "id": "S0-session-token-roles",
+      "blocking": true,
+      "status": "closed",
+      "resolution": "在0.3.4集中说明服务端Session管理、客户端Session ID/Token及Cookie机制，补Android/Flutter登录对照；0.1.4链接到正文，增量复核和示意未测边界见docs/audits/stage-0-review.md。"
     }
   ],
   "verification": [
