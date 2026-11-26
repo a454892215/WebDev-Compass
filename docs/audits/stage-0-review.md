@@ -195,3 +195,14 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright-core/index.mjs node learning/2-ex
 - R08：本轮进行文案技术复核、全库正文与四部分结构检查及阶段 0 验收记录检查。HTML 和运行逻辑未变，复用 2026-11-24 的 `stage-0-browser.json` 中本地同源/允许 CORS/拒绝 CORS 证据；没有本轮浏览器重跑或真实学习者试学。其余 18 点沿用原审查，本次不声称重新完整实测阶段 0。
 
 核对来源：[Modern Web Guidance Security / CORS](https://developer.chrome.com/docs/modern-web-guidance/guides/security/security#cross-origin-resource-sharing-cors)、[MDN Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin)。
+
+## 2026-11-26：0.1.4 Cookie 读取、发送与响应读取专项复核
+
+本次按 R01–R09 对 0.1.4 的补充文案及四部分衔接做增量审查，其余 18 点沿用原审查，不称本轮全阶段重新实测。
+
+- R02/R03/R07：新增三种行为对照与银行页面已关闭的五步过程，明确恶意网页可以尝试发起请求，Cookie 由浏览器按目标匹配并发给银行，不需要网页 JS 先取得其值。区分 HttpOnly 的脚本读取限制与网络发送，以及 DOM/内存/存储访问和服务器接口请求。
+- R03：复核 fetch 默认 same-origin、include/omit、Cookie 有效期与作用域、Secure、跨站 fetch 下的 SameSite、第三方屏蔽与分区限制；说明普通 GET 不因 include 自动触发预检，预检许可与实际响应读取分开。CORS 响应头不意味着服务器返回后才允许发送 Cookie。
+- R01/R04/R05/R06：编号和四部分契约未变；已阅读现有示例实际 fetch 与按钮逻辑、独立练习和综合观察任务。既有本地双端口实验仅对应源判断与 CORS 读取，没有登录 Cookie 或跨站 Cookie fixture，正文新增明确边界，未将新银行示意冒充已有实验。
+- R08/R09：本轮仅改 Markdown 与审查记录，执行正文链接、四部分结构、阶段 0 验收记录及差异检查。未更改 HTML/服务或运行逻辑；2026-11-24 stage-0-browser.json 仅复用于原有本地 CORS 读取行为，不作为新 Cookie 场景的实测证据。本轮没有浏览器重跑、真实银行请求或真实学习者试学。
+
+来源：Modern Web Guidance Security 的 CORS 正文、MDN Using Fetch 的 Including credentials 与 Making cross-origin requests、MDN Set-Cookie 的 Domain/HttpOnly/SameSite 等属性（正文已列出链接）。

@@ -4,8 +4,8 @@
   "stage": 0,
   "initialStatus": "failed",
   "status": "passed",
-  "reviewedAt": "2026-11-26T10:49:29.546906+00:00",
-  "sourceFingerprint": "8c14bfacaa88c048cb174897fab68918d8dad7208faa97ea154e97d4189e2a63",
+  "reviewedAt": "2026-11-26T11:20:24.079233+00:00",
+  "sourceFingerprint": "f6281f37d46ac19507f8b00211f914e782d4c6951d6404c7a5aa5e64c7da49a1",
   "criteria": [
     {
       "id": "R01",
@@ -111,6 +111,12 @@
       "blocking": true,
       "status": "closed",
       "resolution": "2026-11-26补充双向CORS响应头表并明确配置方与值的角色，修复相关模糊案例及操作说明；专项复核及历史证据复用边界见docs/audits/stage-0-review.md。"
+    },
+    {
+      "id": "S0-cookie-flow",
+      "blocking": true,
+      "status": "closed",
+      "resolution": "补三类行为对照、恶意网页发起请求及浏览器自动携带目标Cookie的五步过程、凭据与Cookie策略限制；专项复核及未实测范围见docs/audits/stage-0-review.md。"
     }
   ],
   "verification": [
