@@ -183,3 +183,15 @@ PLAYWRIGHT_MODULE=/absolute/path/to/playwright-core/index.mjs node learning/2-ex
 - 示例：复用已运行本地REST，平台伪代码对照不称真机或完整移动工程。
 - 独立练习：传输/HTTP/JSON/业务分类具体。
 - 综合任务：不新增axios依赖，契约复用与平台差异对应。
+
+## 2026-11-26：0.1.4 CORS 配置方向专项复核
+
+本次仅修订 0.1.4 理论文案，未改示例 HTML、服务、练习或综合任务。按 R01–R09 复核受影响的四部分衔接：
+
+- R02/R03：沿用“api 网页 → app 资源”的明确角色图，加入双向响应头对照表；说明响应头由目标服务器返回、值为请求网页的源，双向授权独立。先说明普通无跨源凭据 GET，再说明反方向预检和 Cookie 条件。
+- R03/R07：纠正 CORS 拒绝发生在 fetch 而非 res.json 的标注；用隐私响应读取说明 SOP，再单独说明 CSRF 写入风险；收紧原生网络请求的绝对类比。修正 Vite 无路径重写时的实际目标路径。
+- R04/R07：对照现有 HTML 的三个实际按钮与请求 URL，修正笔记操作步骤；本地示例、独立练习和综合任务仍对应同源判断、CORS 许可及错误分类。示意域名不作为在线可运行服务。
+- R01/R05/R06/R09：知识点编号与四部分契约保持，练习和综合任务已有来源比较、跨源成功仍跨源及错误分类验收，不增加重复任务；移除阶段 5 链接过时的“待补充”。
+- R08：本轮进行文案技术复核、全库正文与四部分结构检查及阶段 0 验收记录检查。HTML 和运行逻辑未变，复用 2026-11-24 的 `stage-0-browser.json` 中本地同源/允许 CORS/拒绝 CORS 证据；没有本轮浏览器重跑或真实学习者试学。其余 18 点沿用原审查，本次不声称重新完整实测阶段 0。
+
+核对来源：[Modern Web Guidance Security / CORS](https://developer.chrome.com/docs/modern-web-guidance/guides/security/security#cross-origin-resource-sharing-cors)、[MDN Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin)。

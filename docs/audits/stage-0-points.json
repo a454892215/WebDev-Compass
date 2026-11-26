@@ -69,7 +69,7 @@
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-4",
       "result": "passed",
       "review": {
-        "theory": "修正SOP/CSRF、预检阻断、Cookie非端口隔离、模块/font CORS和原生桥边界。",
+        "theory": "2026-11-26专项复核：补请求网页/目标服务器双向CORS表；修正fetch失败位置、SOP/CSRF案例、原生请求边界、代理目标路径及按钮说明。其余四部分及2026-11-24浏览器证据复用，范围见stage-0-review.md。",
         "example": "替换外网误标同源演示，双端口同源/允许CORS/拒绝CORS三分支实测。",
         "exercise": "origin逐项比较及错误分类具体。",
         "practice": "跨源成功不等于同源，有对应证据任务。"
