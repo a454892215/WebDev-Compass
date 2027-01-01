@@ -2,19 +2,21 @@
 
 <a id="01-web-应用是什么"></a>
 
-> [← 返回阶段 0](../README.md) · [← 返回知识库地图](../../../../knowledge-map/01-foundation-stages-0-2.md#01-web-应用是什么)
+> [← 返回阶段 0](../README.md) · [← 返回知识库地图](../../../../knowledge-map/01-foundation-stages-0-2.md#01-web-应用是什么) · [本节独立练习](../../../3-exercises/00-environment/0.1-what-is-web-app/README.md)
 
-在进入 HTML、CSS、JavaScript 之前，需要先建立对 **Web 应用整体运作方式** 的正确心智模型。本节涵盖 Web 世界最基本的五个概念。
+在正式写 HTML、CSS 和 JavaScript 之前，先建立对 **Web 应用整体运作方式** 的清晰心智模型。本节用 5 个基础知识点串起浏览器、服务器、页面导航与安全边界，并对照你已有的移动端经验。
 
 ## 知识点列表
 
-| 序号 | 知识点 | 笔记 | 示例 |
-| --- | --- | --- | --- |
-| 0.1.1 | 客户端—服务器（C/S）模型与请求—响应循环 | [0.1.1.client-server-model.md](./0.1.1.client-server-model.md) | [0.1.1.request-response-demo.html](../../../2-examples/00-environment/0.1-what-is-web-app/0.1.1.request-response-demo.html) |
-| 0.1.2 | 浏览器的角色：HTML/CSS/JS 解析、渲染、执行 | [0.1.2.browser-role.md](./0.1.2.browser-role.md) | [示例](../../../2-examples/00-environment/0.2-dev-environment/0.2.3.devtools-demo.html) |
-| 0.1.3 | 单页应用（SPA）与多页应用（MPA）的区别与适用场景 | [0.1.3.spa-vs-mpa.md](./0.1.3.spa-vs-mpa.md) | [0.1.3.spa-vs-mpa-demo.html](../../../2-examples/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa-demo.html) |
-| 0.1.4 | 同源策略与跨域问题的来源 | [0.1.4.same-origin-policy.md](./0.1.4.same-origin-policy.md) | [0.1.4.same-origin-demo.html](../../../2-examples/00-environment/0.1-what-is-web-app/0.1.4.same-origin-demo.html) |
-| 0.1.5 | 移动端与 Web 开发对照：运行环境、导航、接口与安全边界 | [0.1.5.mobile-comparison.md](./0.1.5.mobile-comparison.md) | [示例](../../../2-examples/00-environment/0.3-network-basics/0.3.7.rest-api-demo/README.md) |
+| 序号 | 知识点 | 理论笔记 | 配套示例 | 独立练习 |
+| --- | --- | --- | --- | --- |
+| 0.1.1 | 客户端—服务器（C/S）模型与请求—响应循环 | [0.1.1.client-server-model.md](./0.1.1.client-server-model.md) | [0.1.1.request-response-demo.html](../../../2-examples/00-environment/0.1-what-is-web-app/0.1.1.request-response-demo.html) | [0.1.1 练习](../../../3-exercises/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md) |
+| 0.1.2 | 浏览器的角色：HTML/CSS/JS 解析、渲染、执行 | [0.1.2.browser-role.md](./0.1.2.browser-role.md) | [0.2.3.devtools-demo.html](../../../2-examples/00-environment/0.2-dev-environment/0.2.3.devtools-demo.html) | [0.1.2 练习](../../../3-exercises/00-environment/0.1-what-is-web-app/0.1.2.browser-role.md) |
+| 0.1.3 | 单页应用（SPA）与多页应用（MPA）的区别与适用场景 | [0.1.3.spa-vs-mpa.md](./0.1.3.spa-vs-mpa.md) | [0.1.3.spa-vs-mpa-demo.html](../../../2-examples/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa-demo.html) | [0.1.3 练习](../../../3-exercises/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa.md) |
+| 0.1.4 | 同源策略与跨域问题的来源 | [0.1.4.same-origin-policy.md](./0.1.4.same-origin-policy.md) | [0.1.4.same-origin-demo.html](../../../2-examples/00-environment/0.1-what-is-web-app/0.1.4.same-origin-demo.html) | [0.1.4 练习](../../../3-exercises/00-environment/0.1-what-is-web-app/0.1.4.same-origin-policy.md) |
+| 0.1.5 | 移动端与 Web 开发对照：运行环境、导航、接口与安全边界 | [0.1.5.mobile-comparison.md](./0.1.5.mobile-comparison.md) | [0.3.7.rest-api-demo/README.md](../../../2-examples/00-environment/0.3-network-basics/0.3.7.rest-api-demo/README.md) | [0.1.5 练习](../../../3-exercises/00-environment/0.1-what-is-web-app/0.1.5.mobile-comparison.md) |
+
+> 交互式示例需要通过本地双端口教学服务打开，启动命令见 [阶段 0 示例运行入口](../../../2-examples/00-environment/README.md)。
 
 ## 学习建议
 

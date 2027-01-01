@@ -3,58 +3,80 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>同源策略演示</title>
+  <title>0.1.4 同源策略与 CORS 演示</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      max-width: 720px;
-      margin: 40px auto;
-      padding: 0 20px;
+      max-width: 760px;
+      margin: 36px auto;
+      padding: 0 20px 48px;
       line-height: 1.6;
-      color: #333;
+      color: #222;
+      overflow-wrap: anywhere;
     }
-    h1 { margin-bottom: 8px; }
-    .subtitle { color: #666; margin-bottom: 24px; }
+    h1 { margin-bottom: 8px; font-size: 1.55rem; }
+    h2 { margin-bottom: 8px; font-size: 1.15rem; }
+    .subtitle { color: #555; margin-bottom: 18px; font-size: 14px; }
+    .subtitle a, .warn a { color: #0b57d0; }
+    .warn {
+      display: none;
+      background: #fff3cd;
+      border: 1px solid #f0ad4e;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #5c3c00;
+    }
+    .warn.visible { display: block; }
     .card {
       border: 1px solid #e0e0e0;
       border-radius: 8px;
-      padding: 20px;
+      padding: 18px 20px;
       margin-bottom: 16px;
+      background: #fff;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
     button {
-      background: #007bff;
-      color: white;
+      background: #0b57d0;
+      color: #fff;
       border: none;
-      padding: 10px 20px;
+      padding: 9px 15px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 14px;
-      margin-right: 8px;
-      margin-top: 8px;
     }
-    button.danger { background: #dc3545; }
-    button.success { background: #28a745; }
-    button:hover { opacity: 0.9; }
+    button.danger { background: #c62828; }
+    button.success { background: #2e7d32; }
+    button.preflight { background: #6a1b9a; }
+    button.secondary { background: #546e7a; }
+    button:hover { opacity: 0.92; }
     #log {
       background: #1e1e1e;
       color: #d4d4d4;
-      padding: 16px;
+      padding: 14px 16px;
       border-radius: 6px;
-      font-family: 'Menlo', 'Consolas', monospace;
+      font-family: Menlo, Consolas, monospace;
       font-size: 13px;
       white-space: pre-wrap;
       min-height: 240px;
       margin-top: 12px;
+      max-inline-size: 100%;
+      overflow-x: auto;
     }
-    .error { color: #f48771; }
-    .success { color: #89d185; }
-    .info { color: #6cb6ff; }
     code {
-      background: #f0f0f0;
+      background: #f1f3f4;
       padding: 2px 6px;
-      border-radius: 3px;
-      font-size: 13px;
+      border-radius: 4px;
+      font-family: Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      overflow-wrap: anywhere;
     }
     table {
       width: 100%;
@@ -62,60 +84,169 @@
       font-size: 14px;
       margin-top: 8px;
     }
-    th, td { border: 1px solid #e0e0e0; padding: 8px; text-align: left; }
-    th { background: #f8f9fa; }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    th, td {
+      border: 1px solid #e0e0e0;
+      padding: 8px 10px;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    th { background: #f8f9fa; width: 32%; }
+    :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
   </style>
 </head>
 <body>
 <main>
-  <h1>同源策略演示</h1>
-  <p class="subtitle">对应笔记：<a href="../../../1-notes/00-environment/0.1-what-is-web-app/0.1.4.same-origin-policy.md">同源策略与跨域</a></p>
+  <h1>0.1.4 同源策略与 CORS 演示</h1>
+  <p class="subtitle">
+    对应笔记：<a href="../../../1-notes/00-environment/0.1-what-is-web-app/0.1.4.same-origin-policy.md">同源策略与跨域</a>
+    · <a href="../README.md">阶段 0 示例运行入口</a>
+    · <a href="../../../3-exercises/00-environment/0.1-what-is-web-app/0.1.4.same-origin-policy.md">0.1.4 独立练习</a>
+  </p>
 
-  <div class="card">
+  <div id="env-warning" class="warn" role="alert">
+    <strong>访问方式提醒：</strong>
+    <span id="env-warning-text"></span>
+    请在仓库根目录启动 <code>node learning/2-examples/00-environment/server.mjs</code>，并使用
+    <code>http://127.0.0.1:4180/learning/2-examples/00-environment/0.1-what-is-web-app/0.1.4.same-origin-demo.html</code> 访问（见 <a href="../README.md">阶段 0 示例运行入口</a>）。
+  </div>
+
+  <section class="card">
     <h2>当前页面的源（Origin）</h2>
     <table>
-      <tr><th>协议</th><td id="origin-protocol"></td></tr>
-      <tr><th>域名</th><td id="origin-host"></td></tr>
-      <tr><th>端口</th><td id="origin-port"></td></tr>
-      <tr><th>完整源</th><td id="origin-full"><code></code></td></tr>
+      <tr><th>协议（protocol）</th><td id="origin-protocol"></td></tr>
+      <tr><th>主机名（hostname）</th><td id="origin-host"></td></tr>
+      <tr><th>端口（port）</th><td id="origin-port"></td></tr>
+      <tr><th>完整源（origin）</th><td id="origin-full"><code></code></td></tr>
     </table>
-  </div>
+  </section>
 
-  <div class="card">
-    <h2>实验：发起请求并观察结果</h2>
-    <p style="font-size:14px;color:#666;margin-bottom:4px">
-      打开 DevTools → <strong>Console</strong> 查看完整错误信息。
+  <section class="card">
+    <h2>实验：发起同源与跨源请求</h2>
+    <p style="font-size:14px;color:#555;">
+      请打开 DevTools 的 <strong>Network</strong> 与 <strong>Console</strong> 面板，观察请求头 <code>Origin</code>、预检 <code>OPTIONS</code> 与响应头 <code>Access-Control-Allow-Origin</code>。
     </p>
-    <button class="success" id="btn-same">同源 HTTP 请求</button>
-    <button class="danger" id="btn-cross">跨源无许可（预期不可读）</button>
-    <button id="btn-allowed">跨源且允许 CORS</button>
-    <button id="btn-clear">清空日志</button>
-    <div id="log"></div>
-  </div>
+    <div class="actions">
+      <button type="button" class="success" id="btn-same">同源 HTTP 请求</button>
+      <button type="button" class="danger" id="btn-cross">跨源无许可（预期不可读）</button>
+      <button type="button" id="btn-allowed">跨源且允许 CORS</button>
+      <button type="button" class="preflight" id="btn-preflight">跨源 JSON POST（触发预检 OPTIONS）</button>
+      <button type="button" class="secondary" id="btn-clear">清空日志</button>
+    </div>
+    <div id="log" aria-live="polite"></div>
+  </section>
 
   <script>
     const log = document.getElementById('log');
+    const isFileOrOpaque = location.protocol === 'file:' || location.origin === 'null';
+    const isRecommendedHost = !isFileOrOpaque && location.hostname === '127.0.0.1';
 
-    // 显示当前源信息
+    // 1. 展示当前页面源信息
     document.getElementById('origin-protocol').textContent = location.protocol;
     document.getElementById('origin-host').textContent = location.hostname || '(空 — file:// 协议)';
     document.getElementById('origin-port').textContent = location.port || '(默认端口)';
-    document.getElementById('origin-full').querySelector('code').textContent = location.origin || 'null (file:// 协议无 origin)';
+    document.getElementById('origin-full').querySelector('code').textContent = isFileOrOpaque
+      ? 'null (file:// 或不透明源，不适用于本实验)'
+      : location.origin;
 
-    function appendLog(text) { log.textContent += text + '\n'; }
-    appendLog('按阶段 0 README 启动双端口服务；请通过 127.0.0.1 页面源访问。');
-    const crossPort = new URLSearchParams(location.search).get('crossPort') || '4181';
-    const cross = new URL(location.href); cross.port = crossPort;
-    async function run(url) {
-      appendLog(`请求 ${url}；是否同源：${new URL(url, location.href).origin === location.origin}`);
-      try { const res = await fetch(url); if (!res.ok) throw new Error(`HTTP ${res.status}`); appendLog(`可读响应 ${res.status}：${JSON.stringify(await res.json())}`); }
-      catch (error) { appendLog(`请求/读取失败：${error.message}。结合 Network 与 Console 区分 CORS、连接失败和 HTTP；仅凭 TypeError 不能判因。`); }
+    // 2. 检查访问方式，避免把 file:// 或 localhost 误当作同源失败
+    if (!isRecommendedHost) {
+      const warnBox = document.getElementById('env-warning');
+      const warnText = document.getElementById('env-warning-text');
+      if (isFileOrOpaque) {
+        warnText.textContent = '当前通过 file:// 打开，origin 为不透明的 null，本地 /stage0-api/* 接口不可用。';
+      } else {
+        warnText.textContent = `当前主机名是 ${location.hostname}，与 4181 服务允许的 http://127.0.0.1:4180 不同源（localhost 与 127.0.0.1 属于跨源），会导致允许 CORS 的按钮也被拦截。`;
+      }
+      warnBox.classList.add('visible');
     }
-    document.getElementById('btn-same').onclick=()=>run('/stage0-api/users/1');
-    document.getElementById('btn-cross').onclick=()=>run(new URL('/stage0-api/cors-denied', cross).href);
-    document.getElementById('btn-allowed').onclick=()=>run(new URL('/stage0-api/cors-allowed', cross).href);
-    document.getElementById('btn-clear').onclick=()=>{ log.textContent=''; };
+
+    const crossPort = new URLSearchParams(location.search).get('crossPort') || '4181';
+    const crossOriginBase = (location.protocol === 'http:' || location.protocol === 'https:')
+      ? (() => {
+          const u = new URL(location.href);
+          u.port = crossPort;
+          return u.origin;
+        })()
+      : `http://127.0.0.1:${crossPort}`;
+
+    function appendLog(text) {
+      log.textContent += `${text}\n`;
+      log.scrollTop = log.scrollHeight;
+    }
+
+    appendLog('准备就绪：请通过 http://127.0.0.1:4180 访问本页，并同时打开 DevTools 的 Network 与 Console。');
+
+    async function runRequest(rawUrl, options = {}, note = '') {
+      const method = (options.method || 'GET').toUpperCase();
+      const targetUrl = new URL(rawUrl, location.href);
+      const isSameOrigin = !isFileOrOpaque && targetUrl.origin === location.origin;
+
+      appendLog('────────────────────────────────────────');
+      appendLog(`当前网页源：${location.origin} → 目标资源源：${targetUrl.origin}`);
+      appendLog(`请求 ${method} ${targetUrl.href}；是否同源：${isSameOrigin}`);
+      if (note) appendLog(`观察提示：${note}`);
+
+      try {
+        const res = await fetch(targetUrl.href, options);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        const acao = res.headers.get('access-control-allow-origin');
+        appendLog(`可读响应 ${res.status}：${JSON.stringify(data)}`);
+
+        if (isSameOrigin) {
+          appendLog('授权说明：同源请求，无需 Access-Control-Allow-Origin 响应头。');
+        } else if (acao) {
+          appendLog(`响应头 Access-Control-Allow-Origin：${acao}`);
+        } else {
+          appendLog(
+            `授权说明：目标源 ${targetUrl.origin} 返回了匹配 ${location.origin} 的 Access-Control-Allow-Origin；请到 DevTools → Network → Response Headers 查看该响应头（JS 默认只暴露 CORS 白名单响应头）。`
+          );
+        }
+      } catch (error) {
+        appendLog(
+          `请求/读取失败：${error.message}。请结合 Network 与 Console 区分 CORS 拦截、连接失败（服务未启动）与 HTTP 状态码错误；仅凭 TypeError 不能判因。`
+        );
+      }
+    }
+
+    document.getElementById('btn-same').addEventListener('click', () => {
+      runRequest('/stage0-api/users/1');
+    });
+
+    document.getElementById('btn-cross').addEventListener('click', () => {
+      runRequest(
+        `${crossOriginBase}/stage0-api/cors-denied`,
+        {},
+        '目标未返回 Access-Control-Allow-Origin，浏览器拒绝把响应交给 JS 读取。'
+      );
+    });
+
+    document.getElementById('btn-allowed').addEventListener('click', () => {
+      runRequest(
+        `${crossOriginBase}/stage0-api/cors-allowed`,
+        {},
+        '简单 GET 跨源请求：目标 4181 返回 Access-Control-Allow-Origin 允许 4180 读取，但请求本身依然跨源。'
+      );
+    });
+
+    document.getElementById('btn-preflight').addEventListener('click', () => {
+      runRequest(
+        `${crossOriginBase}/stage0-api/cors-allowed`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ demo: true }),
+        },
+        '携带 Content-Type: application/json 会触发预检，请在 Network 中查看先发出的 OPTIONS（204）再发出的 POST（200）。'
+      );
+    });
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      log.textContent = '';
+    });
   </script>
 </main>
 </body>

@@ -7,13 +7,13 @@
     {
       "id": "0.1.1",
       "theory": "learning/1-notes/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md",
-      "example": "learning/2-examples/00-environment/0.3-network-basics/0.3.7.rest-api-demo/README.md",
+      "example": "learning/2-examples/00-environment/0.1-what-is-web-app/0.1.1.request-response-demo.html",
       "exercise": "learning/3-exercises/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md",
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-1",
       "result": "passed",
       "review": {
         "theory": "用请求方向判断角色，区分请求目标、响应状态和实际业务结果。",
-        "example": "本地用户接口创建后按同一编号读回，区分当前可读和持久保存。",
+        "example": "核对帖子回显和服务代码，不能用另一类资源的列表判断帖子是否保存。",
         "exercise": "区分文档请求、接口请求和本地交互，说明证据能支持的结论。",
         "practice": "画出请求和响应的方向，按资源和操作核对网络记录。"
       },
@@ -108,7 +108,7 @@
       "result": "passed",
       "review": {
         "theory": "补Node支持周期、Corepack不随25+分发、pnpm布局非安全边界及版本示意说明。",
-        "example": "npm info/start运行成功；复用既有依赖，未执行全新安装。",
+        "example": "在临时副本按锁文件安装，运行 info、hello、start 和 greet。移走依赖后报模块缺失，恢复后正常。",
         "exercise": "版本记录、目录与scripts排错明确。",
         "practice": "manifest/lock/运行工具职责任务可做。"
       },
@@ -127,7 +127,7 @@
       "result": "passed",
       "review": {
         "theory": "扩展兼容性有条件，明确ESLint依赖与规则不由扩展自动提供。",
-        "example": "配置JSON审读与样本静态页面；完整编辑器UI/扩展安装未执行且不声称通过。",
+        "example": "核对本地配置和样本页面。临时副本的 Prettier 检查先失败，格式化后通过。未测试编辑器插件界面。",
         "exercise": "格式化/CLI/个人配置分界清楚。",
         "practice": "编辑器与命令检查分别记录。"
       },
@@ -216,7 +216,7 @@
     {
       "id": "0.3.2",
       "theory": "learning/1-notes/00-environment/0.3-network-basics/0.3.2.http-https.md",
-      "example": "learning/2-examples/00-environment/0.3-network-basics/0.3.7.rest-api-demo/README.md",
+      "example": "learning/2-examples/00-environment/0.3-network-basics/0.3.2.http-methods-demo.html",
       "exercise": "learning/3-exercises/00-environment/0.3-network-basics/0.3.2.http-https.md",
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-3-2",
       "result": "passed",

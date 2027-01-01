@@ -3,37 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SPA vs MPA 对比演示</title>
+  <title>0.1.3 SPA vs MPA 对比演示</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      max-width: 800px;
-      margin: 40px auto;
-      padding: 0 20px;
+      max-width: 820px;
+      margin: 36px auto;
+      padding: 0 20px 48px;
       line-height: 1.6;
-      color: #333;
+      color: #222;
+      overflow-wrap: anywhere;
     }
-    h1 { margin-bottom: 8px; }
-    .subtitle { color: #666; margin-bottom: 24px; }
+    h1 { margin-bottom: 8px; font-size: 1.55rem; }
+    .subtitle { color: #555; margin-bottom: 18px; font-size: 14px; }
+    .subtitle a { color: #0b57d0; }
     .tip {
       background: #e7f3ff;
-      border: 1px solid #007bff;
-      border-radius: 6px;
+      border: 1px solid #0b57d0;
+      border-radius: 8px;
       padding: 12px 16px;
       font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .load-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      background: #f5f3ff;
+      border: 1px solid #b39ddb;
+      border-radius: 8px;
+      padding: 12px 16px;
       margin-bottom: 20px;
+      font-size: 14px;
+    }
+    .load-id {
+      display: inline-block;
+      background: #4527a0;
+      color: #fff;
+      font-family: Menlo, Consolas, monospace;
+      font-size: 13px;
+      padding: 2px 10px;
+      border-radius: 999px;
     }
     .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 600px) { .compare { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .compare { grid-template-columns: 1fr; } }
     .card {
       border: 1px solid #e0e0e0;
       border-radius: 8px;
-      padding: 20px;
+      padding: 18px 20px;
+      background: #fff;
     }
-    .card h2 { margin-bottom: 8px; }
+    .card h2 { margin-bottom: 8px; font-size: 1.15rem; }
     .card.mpa { border-top: 3px solid #dc3545; }
     .card.spa { border-top: 3px solid #28a745; }
+    .desc { font-size: 14px; color: #555; margin-bottom: 8px; }
     nav { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
     nav a, nav button {
       padding: 6px 14px;
@@ -46,13 +71,14 @@
       font-size: 14px;
     }
     nav a:hover, nav button:hover { background: #e9ecef; }
-    nav a.active, nav button.active { background: #007bff; color: white; border-color: #007bff; }
+    nav a.active, nav button.active { background: #0b57d0; color: #fff; border-color: #0b57d0; }
     .view {
       background: #f8f9fa;
       border-radius: 6px;
-      padding: 16px;
+      padding: 14px 16px;
       min-height: 120px;
       margin-top: 8px;
+      font-size: 14px;
     }
     .badge {
       display: inline-block;
@@ -64,116 +90,136 @@
     .badge-mpa { background: #f8d7da; color: #721c24; }
     .badge-spa { background: #d4edda; color: #155724; }
     #spa-log {
-      font-family: monospace;
+      font-family: Menlo, Consolas, monospace;
       font-size: 12px;
-      color: #666;
-      margin-top: 8px;
+      color: #555;
+      margin-top: 10px;
       white-space: pre-wrap;
+      max-inline-size: 100%;
+      overflow-x: auto;
     }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
   </style>
 </head>
 <body>
 <main>
-  <h1>SPA vs MPA 对比演示</h1>
-  <p class="subtitle">对应笔记：<a href="../../../1-notes/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa.md">SPA vs MPA</a></p>
+  <h1>0.1.3 SPA vs MPA 对比演示</h1>
+  <p class="subtitle">
+    对应笔记：<a href="../../../1-notes/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa.md">SPA vs MPA</a>
+    · <a href="../README.md">阶段 0 示例运行入口</a>
+    · <a href="../../../3-exercises/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa.md">0.1.3 独立练习</a>
+  </p>
 
   <div class="tip">
-    💡 打开 DevTools → <strong>Network</strong> 面板。对比两种模式下页面切换时是否重新加载 HTML。
+    打开 DevTools → <strong>Network</strong> 面板（建议勾选 <strong>Preserve log</strong>）。对比点击左侧 MPA 链接与右侧 SPA 按钮时，文档加载 ID 与网络请求的变化。
+  </div>
+
+  <div class="load-banner" id="doc-load-badge">
+    <strong>本次文档加载标识：</strong>
+    <span class="load-id" id="doc-load-id"></span>
+    <span id="doc-load-note">（MPA 整页刷新会生成新 ID；SPA 切换视图时 ID 保持不变）</span>
   </div>
 
   <div class="compare">
-    <!-- MPA 模拟 -->
-    <div class="card mpa">
+    <!-- MPA 模式 -->
+    <section class="card mpa">
       <span class="badge badge-mpa">MPA 模式</span>
       <h2>多页应用（全页刷新）</h2>
-      <p style="font-size:14px;color:#666;margin-bottom:8px">点击链接会重新加载整个页面</p>
-      <nav>
+      <p class="desc">点击链接会重新请求文档并重建页面，顶部加载 ID 会变化。</p>
+      <nav aria-label="MPA 导航">
         <a href="?mpa=home" class="mpa-link">首页</a>
         <a href="?mpa=about" class="mpa-link">关于</a>
         <a href="?mpa=contact" class="mpa-link">联系</a>
       </nav>
       <div class="view" id="mpa-view">
-        <p>这是 MPA 的「首页」。注意：点击导航时页面会<strong>整体刷新</strong>（本页导航到同一文件的不同查询串）。</p>
+        <p>这是 MPA 的「首页」。点击导航时页面会<strong>整体刷新</strong>（本页导航到同一文件的不同查询串）。</p>
       </div>
-    </div>
+    </section>
 
-    <!-- SPA 模拟 -->
-    <div class="card spa">
+    <!-- SPA 模式 -->
+    <section class="card spa">
       <span class="badge badge-spa">SPA 模式</span>
       <h2>单页应用（无刷新切换）</h2>
-      <p style="font-size:14px;color:#666;margin-bottom:8px">点击按钮只替换内容区域，页面不刷新</p>
-      <nav>
-        <button class="spa-nav active" data-page="home">首页</button>
-        <button class="spa-nav" data-page="about">关于</button>
-        <button class="spa-nav" data-page="contact">联系</button>
+      <p class="desc">点击按钮只用 JS 替换内容区并更新地址栏，顶部加载 ID 保持不变。</p>
+      <nav aria-label="SPA 导航">
+        <button type="button" class="spa-nav active" data-page="home">首页</button>
+        <button type="button" class="spa-nav" data-page="about">关于</button>
+        <button type="button" class="spa-nav" data-page="contact">联系</button>
       </nav>
       <div class="view" id="spa-view">
         <p>这是 SPA 的「首页」。切换页面时<strong>不会刷新</strong>，只有内容区域变化。</p>
       </div>
-      <div id="spa-log"></div>
-    </div>
+      <div id="spa-log" aria-live="polite"></div>
+    </section>
   </div>
 
   <script>
-    // ── MPA 模拟：通过 URL 参数切换，触发页面内容替换（模拟全页刷新效果） ──
+    // ── 文档加载标识：仅在整份 HTML 文档重新加载时生成一次 ──
+    const loadId = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const loadTime = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    document.getElementById('doc-load-id').textContent = `DOC-${loadId} @ ${loadTime}`;
+
+    // ── MPA 演示：通过查询串触发真实的整页文档导航 ──
     const mpaPages = {
-      home: '<p>这是 MPA 的「首页」。注意：点击导航时页面会<strong>整体刷新</strong>（本页导航到同一文件的不同查询串）。</p>',
+      home: '<p>这是 MPA 的「首页」。点击导航时页面会<strong>整体刷新</strong>（本页导航到同一文件的不同查询串）。</p>',
       about: '<p>这是 MPA 的「关于」页面。浏览器请求同一静态 HTML，再由 JS 读取查询串决定显示；本例不是服务端模板渲染。</p>',
-      contact: '<p>这是 MPA 的「联系」页面。这里发生文档导航；外部 CSS/JS 是否重新下载还取决于缓存。</p>',
+      contact: '<p>这是 MPA 的「联系」页面。这里发生了完整文档导航；顶部文档加载 ID 已重新生成，外部 CSS/JS 是否重新下载取决于缓存。</p>',
     };
 
     function renderMpa() {
       const params = new URLSearchParams(location.search);
       const page = params.get('mpa') || 'home';
       document.getElementById('mpa-view').innerHTML = mpaPages[page] || mpaPages.home;
-      document.querySelectorAll('.mpa-link').forEach(link => {
+      document.querySelectorAll('.mpa-link').forEach((link) => {
         link.classList.toggle('active', link.href.includes(`mpa=${page}`));
       });
     }
     renderMpa();
 
-    // ── SPA 模拟：JS 切换视图，不刷新页面 ──
+    // ── SPA 演示：由 JS 通过 History API 更新 URL 并局部替换 DOM ──
     const spaPages = {
       home: '<p>这是 SPA 的「首页」。切换页面时<strong>不会刷新</strong>，只有内容区域变化。</p>',
-      about: '<p>这是 SPA 的「关于」页面。JavaScript 替换了 DOM 内容，没有请求新 HTML。</p><p style="color:#28a745">✓ 无白屏闪烁</p>',
-      contact: '<p>这是 SPA 的「联系」页面。真实应用可能发 API，本实验没有发 API。</p><p style="color:#28a745">✓ 无白屏闪烁</p>',
+      about: '<p>这是 SPA 的「关于」页面。JavaScript 替换了 DOM 内容，没有请求新 HTML。</p><p style="color:#1b7a34">✓ 无整页重载（顶部文档加载 ID 未变化）</p>',
+      contact: '<p>这是 SPA 的「联系」页面。真实 SPA 可能在此调用 JSON API，本示例未发起网络请求。</p><p style="color:#1b7a34">✓ 无整页重载（顶部文档加载 ID 未变化）</p>',
     };
 
     const spaLog = document.getElementById('spa-log');
     let navCount = 0;
 
-    document.querySelectorAll('.spa-nav').forEach(btn => {
+    document.querySelectorAll('.spa-nav').forEach((btn) => {
       btn.addEventListener('click', () => {
         const page = btn.dataset.page;
-        navCount++;
+        navCount += 1;
 
-        // 模拟 History API 修改 URL
+        // 通过 History API 修改 URL（不刷新页面）
         history.pushState({ page }, '', `#${page}`);
 
-        // 替换视图（不刷新页面）
+        // 局部替换视图内容
         document.getElementById('spa-view').innerHTML = spaPages[page];
 
-        // 更新导航高亮
-        document.querySelectorAll('.spa-nav').forEach(b => b.classList.remove('active'));
+        // 更新导航高亮状态
+        document.querySelectorAll('.spa-nav').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
 
-        // 模拟 API 请求
+        // 输出本地教学日志（此处仅作说明，未实际发起 fetch）
         spaLog.textContent =
-          `[SPA 路由] pushState → #${page}\n` +
-          `[SPA 渲染] 替换 #spa-view 内容（无页面刷新）\n` +
-          `[模拟说明] 此处没有 fetch，不能作为 API 抓包证据\n` +
-          `导航次数: ${navCount}，页面刷新次数: 0`;
+          `[SPA 路由] history.pushState → #${page}\n` +
+          `[SPA 渲染] 仅替换 #spa-view 内容（文档加载 ID 仍为 DOC-${loadId}）\n` +
+          `[日志说明] 此处没有 fetch，不能作为 API 抓包证据\n` +
+          `视图切换次数: ${navCount}，整页刷新次数: 0`;
       });
     });
 
-    // 初始深链接、回到初始条目和前进/后退均从 URL 恢复。
+    // 初始深链接、返回初始条目和浏览器前进/后退时，根据 URL 恢复对应视图
     function restoreSpa() {
       const page = location.hash.slice(1);
       const key = Object.hasOwn(spaPages, page) ? page : 'home';
       document.getElementById('spa-view').innerHTML = spaPages[key];
-      document.querySelectorAll('.spa-nav').forEach(b => b.classList.toggle('active', b.dataset.page === key));
+      document.querySelectorAll('.spa-nav').forEach((b) => {
+        b.classList.toggle('active', b.dataset.page === key);
+      });
     }
+
     window.addEventListener('popstate', restoreSpa);
     restoreSpa();
   </script>

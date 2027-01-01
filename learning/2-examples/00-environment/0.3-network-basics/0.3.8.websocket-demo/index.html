@@ -8,11 +8,12 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      max-width: 640px;
+      max-width: 680px;
       margin: 32px auto;
       padding: 0 16px;
       color: #222;
       line-height: 1.5;
+      overflow-wrap: anywhere;
     }
     h1 { font-size: 1.3rem; margin-bottom: 8px; }
     .tip {
@@ -26,12 +27,13 @@
     #status {
       font-size: 0.9rem;
       margin-bottom: 8px;
-      padding: 6px 10px;
+      padding: 8px 10px;
       border-radius: 6px;
       background: #f0f0f0;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
     }
-    #status.open { background: #e6f4ea; }
-    #status.closed { background: #fce8e6; }
+    #status.open { background: #e6f4ea; color: #135c2c; }
+    #status.closed { background: #fce8e6; color: #8c1d18; }
     #log {
       border: 1px solid #e5e5e5;
       border-radius: 8px;
@@ -41,16 +43,19 @@
       background: #fafafa;
       font-size: 14px;
       margin-bottom: 10px;
+      max-inline-size: 100%;
     }
-    .sys { color: #666; font-style: italic; }
+    .sys { color: #555; font-style: italic; font-size: 13px; }
     .msg { margin: 4px 0; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    label { font-size: 0.9rem; font-weight: 600; }
     input {
       flex: 1;
       min-width: 120px;
       padding: 8px 10px;
       border: 1px solid #ccc;
       border-radius: 6px;
+      font-size: 14px;
     }
     button {
       background: #0d6efd;
@@ -59,28 +64,34 @@
       padding: 8px 12px;
       border-radius: 6px;
       cursor: pointer;
+      font-size: 13.5px;
     }
     button.secondary { background: #6c757d; }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    button.danger { background: #dc3545; }
+    pre { max-inline-size: 100%; overflow-x: auto; }
+    :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
   </style>
 </head>
 <body>
 <main>
   <h1>WebSocket 简易聊天</h1>
   <div class="tip">
-    先运行 <code>node server.js</code>。打开 DevTools → Network → 筛选 <strong>WS</strong>，查看握手与 Frames。
-    再开一个标签页可看到广播。
+    先运行 <code>node server.js</code>，打开 DevTools → Network → 筛选 <strong>WS</strong> 查看 <code>101</code> 握手与 Frames。
+    可再开一个标签页测试广播，并用「主动断开」对比在终端 <code>Ctrl+C</code> 停服时的关闭码（<code>1000</code> vs <code>1006</code>）。
   </div>
 
-  <div id="status" class="closed">未连接</div>
+  <div id="status" class="closed">未连接 | readyState: 3 (CLOSED)</div>
   <div id="log"></div>
 
   <div class="row" style="margin-bottom:8px">
-    <label for="name">昵称</label> <input id="name" placeholder="昵称" value="guest" />
+    <label for="name">昵称</label>
+    <input id="name" placeholder="昵称" value="guest" />
     <button id="connect" class="secondary" type="button">连接 / 重连</button>
+    <button id="disconnect" class="danger" type="button">主动断开 (ws.close(1000))</button>
   </div>
   <div class="row">
-    <label for="text">消息</label> <input id="text" placeholder="输入消息，Enter 发送" />
+    <label for="text">消息</label>
+    <input id="text" placeholder="输入消息，Enter 发送" />
     <button id="send" type="button">发送</button>
   </div>
 
@@ -88,11 +99,17 @@
     const statusEl = document.getElementById('status');
     const logEl = document.getElementById('log');
     const textEl = document.getElementById('text');
+    const stateNames = ['0 (CONNECTING)', '1 (OPEN)', '2 (CLOSING)', '3 (CLOSED)'];
     let ws;
 
-    function setStatus(state, label) {
-      statusEl.className = state;
-      statusEl.textContent = label;
+    function formatState(socket) {
+      const code = socket ? socket.readyState : WebSocket.CLOSED;
+      return stateNames[code] || String(code);
+    }
+
+    function setStatus(stateClass, label, socket) {
+      statusEl.className = stateClass;
+      statusEl.textContent = `${label} | readyState: ${formatState(socket)}`;
     }
 
     function append(html, cls) {
@@ -105,29 +122,52 @@
 
     function connect() {
       if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
-        ws.close();
+        ws.close(1000, 'reconnect');
       }
       const proto = location.protocol === 'https:' ? 'wss' : 'ws';
       const url = `${proto}://${location.host}/ws`;
-      ws = new WebSocket(url);
-      setStatus('closed', '连接中… ' + url);
+      const current = new WebSocket(url);
+      ws = current;
+      setStatus('closed', '连接中… ' + url, current);
 
-      ws.addEventListener('open', () => setStatus('open', '已连接 ' + url));
-      ws.addEventListener('close', (ev) =>
-        setStatus('closed', `已关闭 code=${ev.code} ${ev.reason || ''}`),
-      );
-      ws.addEventListener('error', () => append('连接错误（确认 server.js 在跑）', 'sys'));
-      ws.addEventListener('message', (ev) => {
+      current.addEventListener('open', () => {
+        setStatus('open', '已连接 ' + url, current);
+        append(`[生命周期] open — readyState=${formatState(current)}`, 'sys');
+      });
+      current.addEventListener('close', (ev) => {
+        setStatus('closed', `已关闭 code=${ev.code} ${ev.reason || ''}`.trim(), current);
+        append(
+          `[生命周期] close — code=${ev.code}${ev.reason ? ` (${escapeHtml(ev.reason)})` : ''} — readyState=${formatState(current)}`,
+          'sys',
+        );
+      });
+      current.addEventListener('error', () => {
+        append('[生命周期] error — 连接异常（请确认 server.js 正在运行）', 'sys');
+      });
+      current.addEventListener('message', (ev) => {
         let data;
-        try { data = JSON.parse(ev.data); } catch { data = { type: 'chat', text: ev.data }; }
+        try {
+          data = JSON.parse(ev.data);
+        } catch {
+          data = { type: 'chat', text: ev.data };
+        }
         if (data.type === 'system') append(escapeHtml(data.text), 'sys');
         else append(`<strong>${escapeHtml(data.from || '?')}</strong>: ${escapeHtml(data.text)}`);
       });
     }
 
+    function disconnect() {
+      if (!ws || ws.readyState === WebSocket.CLOSED) {
+        append('当前已是 3 (CLOSED)，无需断开', 'sys');
+        return;
+      }
+      setStatus('closed', '正在关闭…', ws);
+      ws.close(1000, 'user-close');
+    }
+
     function send() {
       if (!ws || ws.readyState !== WebSocket.OPEN) {
-        append('未连接', 'sys');
+        append(`发送被拦截：当前 readyState=${formatState(ws)}，请先连接/重连`, 'sys');
         return;
       }
       const text = textEl.value.trim();
@@ -145,6 +185,7 @@
     }
 
     document.getElementById('connect').onclick = connect;
+    document.getElementById('disconnect').onclick = disconnect;
     document.getElementById('send').onclick = send;
     textEl.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') send();

@@ -13,9 +13,10 @@
       padding: 0 20px;
       line-height: 1.6;
       color: #222;
+      overflow-wrap: anywhere;
     }
     h1 { font-size: 1.4rem; margin-bottom: 6px; }
-    .sub { color: #666; margin-bottom: 16px; }
+    .sub { color: #666; margin-bottom: 16px; font-size: 0.95rem; }
     .tip {
       background: #fff8e6;
       border: 1px solid #ffe08a;
@@ -23,6 +24,12 @@
       padding: 12px 14px;
       margin-bottom: 16px;
       font-size: 0.9rem;
+    }
+    .tip code {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      background: rgba(0, 0, 0, 0.06);
+      padding: 1px 4px;
+      border-radius: 4px;
     }
     .card {
       border: 1px solid #e5e5e5;
@@ -44,6 +51,7 @@
       margin-bottom: 6px;
     }
     button.warn { background: #dc3545; }
+    button.secondary { background: #6c757d; }
     button:disabled { opacity: 0.6; cursor: wait; }
     #log {
       background: #1e1e1e;
@@ -55,31 +63,40 @@
       white-space: pre-wrap;
       min-height: 220px;
       margin-top: 8px;
+      max-inline-size: 100%;
+      overflow-x: auto;
     }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    pre { max-inline-size: 100%; overflow-x: auto; }
+    :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
   </style>
 </head>
 <body>
 <main>
   <h1>HTTP 方法与状态码</h1>
-  <p class="sub">对应笔记：<a href="../../../1-notes/00-environment/0.3-network-basics/0.3.2.http-https.md">0.3.2 HTTP/HTTPS</a></p>
+  <p class="sub">
+    对应笔记：<a href="../../../1-notes/00-environment/0.3-network-basics/0.3.2.http-https.md">0.3.2 HTTP/HTTPS</a>
+    · <a href="../README.md">阶段 0 示例入口</a>
+  </p>
 
   <div class="tip">
-    打开 DevTools → <strong>Network</strong>，再点下方按钮。示例使用阶段 0 本地服务的 <code>/stage0-api</code> fixture（按本阶段 README 启动）。注意：<code>fetch</code> 对 4xx/5xx <strong>不抛异常</strong>，需检查 <code>res.ok</code>。
+    在仓库根目录运行 <code>node learning/2-examples/00-environment/server.mjs</code>，然后通过
+    <code>http://127.0.0.1:4180/...</code> 访问本页并打开 DevTools → <strong>Network</strong>。
+    <br />注意：<code>fetch</code> 收到 4xx / 5xx 响应时<strong>不会抛出异常</strong>（不会进入 <code>catch</code>），必须主动检查 <code>res.ok</code>；只有停服或断网才会进入 <code>catch</code>。
   </div>
 
   <div class="card">
-    <h2>GET / POST</h2>
-    <p>观察 Method、Status、Request Payload、Response。</p>
-    <button id="btn-get">GET 用户 #1</button>
-    <button id="btn-post">POST 新建帖子</button>
+    <h2>GET / POST（200 与 201）</h2>
+    <p>观察 Method、Status、Request Payload、Content-Type 与 Response Body（POST 为本地回显，不落库）。</p>
+    <button id="btn-get" type="button">GET 用户 #1（200）</button>
+    <button id="btn-post" type="button">POST 新建帖子（201）</button>
   </div>
 
   <div class="card">
-    <h2>状态码分支</h2>
-    <p>对比成功与「资源不存在」。</p>
-    <button id="btn-ok">GET 200</button>
-    <button id="btn-404" class="warn">GET 故意 404</button>
+    <h2>状态码分支（200 / 400 / 404）</h2>
+    <p>对比成功响应、格式错误的请求体（400）与资源不存在（404）。</p>
+    <button id="btn-ok" type="button">GET 200</button>
+    <button id="btn-400" class="secondary" type="button">POST 坏 JSON（400）</button>
+    <button id="btn-404" class="warn" type="button">GET 故意 404</button>
   </div>
 
   <div class="card">
@@ -96,6 +113,16 @@
       logEl.textContent = `[${new Date().toLocaleTimeString()}] ${line}\n\n` + logEl.textContent;
     }
 
+    async function readSafeBody(res) {
+      const text = await res.text();
+      if (!text) return null;
+      try {
+        return JSON.parse(text);
+      } catch {
+        return text;
+      }
+    }
+
     async function run(label, fn) {
       const buttons = document.querySelectorAll('button');
       buttons.forEach((b) => (b.disabled = true));
@@ -103,48 +130,87 @@
         log(`→ ${label}`);
         await fn();
       } catch (e) {
-        log(`网络/解析错误: ${e.message}`);
+        log(`传输/解析异常（进入 catch）: ${e.message}`);
       } finally {
         buttons.forEach((b) => (b.disabled = false));
       }
     }
 
     document.getElementById('btn-get').addEventListener('click', () =>
-      run('GET /users/1', async () => {
+      run('GET /stage0-api/users/1', async () => {
         const res = await fetch(`${base}/users/1`);
-        const body = await res.json();
+        const body = await readSafeBody(res);
+        if (!res.ok) {
+          log({ method: 'GET', status: res.status, ok: res.ok, contentType: res.headers.get('content-type'), errorBody: body });
+          return;
+        }
         log({ method: 'GET', status: res.status, ok: res.ok, contentType: res.headers.get('content-type'), body });
       }),
     );
 
     document.getElementById('btn-post').addEventListener('click', () =>
-      run('POST /posts', async () => {
+      run('POST /stage0-api/posts', async () => {
         const payload = { title: 'webdev-compass', body: 'http demo', userId: 1 };
         const res = await fetch(`${base}/posts`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),
         });
-        const body = await res.json();
-        log({ method: 'POST', status: res.status, ok: res.ok, requestBody: payload, responseBody: body });
+        const body = await readSafeBody(res);
+        log({
+          method: 'POST',
+          status: res.status,
+          ok: res.ok,
+          contentType: res.headers.get('content-type'),
+          requestBody: payload,
+          responseBody: body,
+        });
       }),
     );
 
     document.getElementById('btn-ok').addEventListener('click', () =>
-      run('GET /users/1 → expect 200', async () => {
+      run('GET /stage0-api/users/1 → 200', async () => {
         const res = await fetch(`${base}/users/1`);
-        log({ status: res.status, ok: res.ok, note: res.ok ? '业务上可继续 json()' : '应走错误分支' });
+        const body = await readSafeBody(res);
+        log({
+          status: res.status,
+          ok: res.ok,
+          contentType: res.headers.get('content-type'),
+          body,
+          note: res.ok ? 'res.ok === true，可安全进入业务处理' : '应走错误分支',
+        });
+      }),
+    );
+
+    document.getElementById('btn-400').addEventListener('click', () =>
+      run('POST /stage0-api/posts (坏 JSON) → 400', async () => {
+        const res = await fetch(`${base}/posts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{"broken":',
+        });
+        const body = await readSafeBody(res);
+        log({
+          method: 'POST',
+          status: res.status,
+          ok: res.ok,
+          contentType: res.headers.get('content-type'),
+          body,
+          note: '400 仍属于合法 HTTP 响应，fetch 未抛错；需检查 res.ok',
+        });
       }),
     );
 
     document.getElementById('btn-404').addEventListener('click', () =>
-      run('GET /posts/999999 → expect 404', async () => {
+      run('GET /stage0-api/posts/999999 → 404', async () => {
         const res = await fetch(`${base}/posts/999999`);
-        // fetch 不会因 404 throw
+        const body = await readSafeBody(res);
         log({
           status: res.status,
           ok: res.ok,
-          note: 'fetch 未抛错；必须用 if (!res.ok) 自行处理',
+          contentType: res.headers.get('content-type'),
+          body,
+          note: 'fetch 未进入 catch；必须用 if (!res.ok) 自行处理非 2xx 状态',
         });
       }),
     );

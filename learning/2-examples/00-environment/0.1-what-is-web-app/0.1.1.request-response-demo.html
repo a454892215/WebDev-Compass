@@ -3,89 +3,131 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>请求—响应循环演示</title>
+  <title>0.1.1 请求—响应循环演示</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      max-width: 720px;
-      margin: 40px auto;
-      padding: 0 20px;
+      max-width: 760px;
+      margin: 36px auto;
+      padding: 0 20px 48px;
       line-height: 1.6;
-      color: #333;
+      color: #222;
+      overflow-wrap: anywhere;
     }
-    h1 { margin-bottom: 8px; }
-    .subtitle { color: #666; margin-bottom: 24px; }
+    h1 { margin-bottom: 8px; font-size: 1.55rem; }
+    h2 { margin-bottom: 8px; font-size: 1.15rem; }
+    .subtitle { color: #555; margin-bottom: 20px; font-size: 14px; }
+    .subtitle a, .tip a { color: #0b57d0; }
     .card {
       border: 1px solid #e0e0e0;
       border-radius: 8px;
-      padding: 20px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+    .card p { margin-bottom: 12px; color: #444; font-size: 14px; }
+    .tip {
+      background: #fff8e1;
+      border: 1px solid #ffca28;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 14px;
       margin-bottom: 16px;
     }
+    .checklist {
+      background: #eef6ff;
+      border: 1px solid #90caf9;
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+    .checklist h2 { font-size: 1rem; color: #0d47a1; margin-bottom: 8px; }
+    .checklist ol { padding-left: 20px; }
+    .checklist li { margin-bottom: 6px; }
+    code {
+      background: #f1f3f4;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      overflow-wrap: anywhere;
+    }
     button {
-      background: #007bff;
-      color: white;
+      background: #0b57d0;
+      color: #fff;
       border: none;
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: 6px;
       cursor: pointer;
       font-size: 14px;
     }
-    button:hover { background: #0056b3; }
-    button:disabled { background: #ccc; cursor: not-allowed; }
+    button:hover { background: #0842a0; }
+    button:disabled { background: #bdbdbd; cursor: not-allowed; }
     #log {
       background: #1e1e1e;
       color: #d4d4d4;
-      padding: 16px;
+      padding: 14px 16px;
       border-radius: 6px;
-      font-family: 'Menlo', 'Consolas', monospace;
+      font-family: Menlo, Consolas, monospace;
       font-size: 13px;
       white-space: pre-wrap;
-      min-height: 200px;
-      margin-top: 12px;
-    }
-    .tip {
-      background: #fff3cd;
-      border: 1px solid #ffc107;
-      border-radius: 6px;
-      padding: 12px 16px;
-      font-size: 14px;
-      margin-bottom: 20px;
+      min-height: 190px;
+      margin-top: 8px;
+      max-inline-size: 100%;
+      overflow-x: auto;
     }
     .user-list { list-style: none; margin-top: 12px; }
     .user-list li {
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-bottom: 1px solid #eee;
+      font-size: 14px;
     }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
   </style>
 </head>
 <body>
 <main>
-  <h1>请求—响应循环演示</h1>
-  <p class="subtitle">对应笔记：<a href="../../../1-notes/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md">客户端—服务器模型</a></p>
+  <h1>0.1.1 请求—响应循环演示</h1>
+  <p class="subtitle">
+    对应笔记：<a href="../../../1-notes/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md">客户端—服务器模型</a>
+    · <a href="../README.md">阶段 0 示例运行入口</a>
+    · <a href="../../../3-exercises/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md">0.1.1 独立练习</a>
+  </p>
 
   <div class="tip">
-    先按阶段 0 README 启动双端口服务；本页仅访问本地 fixture。💡 打开 DevTools（F12）→ <strong>Network</strong> 面板，然后点击下方按钮，观察 HTTP 请求与响应。
+    <strong>运行前提：</strong>请在仓库根目录运行 <code>node learning/2-examples/00-environment/server.mjs</code>，并通过
+    <code>http://127.0.0.1:4180/learning/2-examples/00-environment/0.1-what-is-web-app/0.1.1.request-response-demo.html</code> 访问
+    （详情见 <a href="../README.md">阶段 0 示例运行入口</a>，不要直接双击 <code>file://</code>）。
   </div>
 
-  <div class="card">
+  <section class="checklist" aria-label="Network 面板观察清单">
+    <h2>DevTools Network 观察清单</h2>
+    <ol>
+      <li>按 <code>F12</code> 打开 <strong>Network</strong> 面板并刷新页面，先观察静态 HTML 文档请求：<code>0.1.1.request-response-demo.html</code>（<code>GET</code>、状态码 <code>200</code>、<code>Content-Type: text/html</code>）。</li>
+      <li>点击下方「获取用户列表」，对比动态读取接口：<code>GET /stage0-api/users</code>（状态码 <code>200</code>，返回 JSON 数组）。</li>
+      <li>点击下方「发送 POST 请求」，对比动态提交接口：<code>POST /stage0-api/posts</code>（携带 JSON 请求体，返回状态码 <code>201</code>，本地回显不落库）。</li>
+    </ol>
+  </section>
+
+  <section class="card">
     <h2>1. 获取用户列表（GET 请求）</h2>
-    <p>向本地教学 API 发起 GET 请求，获取 JSON 数据并渲染到页面。</p>
-    <button id="btn-users">获取用户列表</button>
+    <p>向本地教学 API <code>/stage0-api/users</code> 发起 GET 请求，读取 JSON 并渲染为列表。</p>
+    <button type="button" id="btn-users">获取用户列表</button>
     <ul id="user-list" class="user-list"></ul>
-  </div>
+  </section>
 
-  <div class="card">
+  <section class="card">
     <h2>2. 创建帖子（POST 请求）</h2>
-    <p>向本地教学 API 发起 POST 请求，提交 JSON 数据。</p>
-    <button id="btn-post">发送 POST 请求</button>
-  </div>
+    <p>向本地教学 API <code>/stage0-api/posts</code> 发送 JSON 请求体，观察 <code>201</code> 本地回显。</p>
+    <button type="button" id="btn-post">发送 POST 请求</button>
+  </section>
 
-  <div class="card">
+  <section class="card">
     <h2>请求日志</h2>
-    <div id="log">等待操作...</div>
-  </div>
+    <div id="log" aria-live="polite">准备就绪。请点击上方按钮发起请求。</div>
+  </section>
 
   <script>
     const log = document.getElementById('log');
@@ -96,9 +138,7 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    log.textContent = '准备就绪。请点击上方按钮发起请求。';
-
-    // GET 请求示例
+    // 1. GET 请求示例
     document.getElementById('btn-users').addEventListener('click', async () => {
       const btn = document.getElementById('btn-users');
       const list = document.getElementById('user-list');
@@ -116,28 +156,28 @@
         const users = await res.json();
         appendLog(`响应体: 收到 ${users.length} 条用户数据（JSON 数组）`);
 
-        users.slice(0, 5).forEach(user => {
+        users.slice(0, 5).forEach((user) => {
           const li = document.createElement('li');
           li.textContent = `${user.name} — ${user.email}`;
           list.appendChild(li);
         });
         appendLog('浏览器将 JSON 渲染为 DOM 列表 ✓');
       } catch (err) {
-        appendLog(`错误: ${err.message}`);
+        appendLog(`错误: ${err.message}（若服务已停止，请查看 Network 的 failed 状态）`);
       } finally {
         btn.disabled = false;
         appendLog('─── GET 请求结束 ───\n');
       }
     });
 
-    // POST 请求示例
+    // 2. POST 请求示例
     document.getElementById('btn-post').addEventListener('click', async () => {
       const btn = document.getElementById('btn-post');
       btn.disabled = true;
       appendLog('─── POST 请求开始 ───');
 
       const body = { title: 'Hello Web', body: '这是我的第一篇帖子', userId: 1 };
-      appendLog(`请求: POST /stage0-api/posts`);
+      appendLog('请求: POST /stage0-api/posts');
       appendLog(`请求体: ${JSON.stringify(body)}`);
 
       try {
@@ -153,7 +193,7 @@
         appendLog(`响应体: ${JSON.stringify(data)}`);
         appendLog('本地回显返回 ID；数据未持久化 ✓');
       } catch (err) {
-        appendLog(`错误: ${err.message}`);
+        appendLog(`错误: ${err.message}（若服务已停止，请查看 Network 的 failed 状态）`);
       } finally {
         btn.disabled = false;
         appendLog('─── POST 请求结束 ───\n');

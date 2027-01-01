@@ -5,16 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>0.2.2 配置示例页</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    .ok { color: #0a0; }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.6;
+      color: #222;
+      overflow-wrap: anywhere;
+    }
+    .ok {
+      color: #1b5e20;
+    }
+    .back-link {
+      font-size: 0.9rem;
+      color: #1565c0;
+    }
+    :focus-visible {
+      outline: 3px solid #7638a8;
+      outline-offset: 3px;
+    }
   </style>
 </head>
 <body>
 <main>
-  <h1>Live Server 测试页</h1>
-  <p class="ok">若通过 http://127.0.0.1:5500 打开，说明 Live Server 正常。</p>
-  <p>对应知识点：<strong>0.2.2</strong></p>
+      <h1>0.2.2 格式化与本地预览测试页</h1>
+<p><a class="back-link" href="../../../../1-notes/00-environment/0.2-dev-environment/0.2.2.vs-code-cursor.md">← 返回笔记 0.2.2 VS Code / Cursor</a></p>
+    <p class="ok">
+      提示：这段 HTML 内部的缩进被故意写乱。在练习副本中启用 Prettier 与 Format on Save 后保存，缩进会自动对齐。
+    </p>
+  <ul>
+        <li>工作区配置来自 <code>.vscode/settings.json</code> 与 <code>.prettierrc</code></li>
+ <li>可通过 Live Server 或阶段 0 本地教学服务以 <code>http://</code> 协议预览</li>
+      <li>对应知识点：<strong>0.2.2</strong></li>
+  </ul>
 </main>
 </body>
 </html>

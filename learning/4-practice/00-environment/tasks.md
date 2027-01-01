@@ -1,18 +1,18 @@
 # 阶段 0 综合观察任务
 
-[说明](./README.md) · [共享资源目录实现](../01-web-fundamentals/index.html)
+[综合实践总说明](./README.md) · [阶段 0 示例入口](../../2-examples/00-environment/README.md) · [阶段 1 学习资源目录](../01-web-fundamentals/index.html)
 
-任务需按真实证据完成；资料关联不表示旧外网或协议演示已重新验证。
+完成以下 19 项综合观察，并汇总到你的 `environment-observations.md` 报告中（按真实运行结果记录，离线无法测试的外网项明确标为“未验证”）。
 
 <a id="p-0-1-1"></a>
 
-## 0.1.1 环境观察任务
+## 0.1.1 综合观察：静态资源请求与接口请求
 
-启动本地 REST 示例，读取列表，再提交仅含虚构姓名与示例邮箱的创建请求；给两次请求分别画出浏览器、服务器和内存数据的流向。
+同时观察阶段 1 学习资源目录页和阶段 0 的 [0.1.1 请求—响应示例](../../2-examples/00-environment/0.1-what-is-web-app/0.1.1.request-response-demo.html)，画出“页面加载静态文件”与“用户点击发起 API 请求”的两条请求—响应链路。
 
-- [ ] 记录读取与创建的 URL、方法、状态码、响应体，不用页面提示代替 Network 证据。
-- [ ] 指出页面静态资源请求与用户操作产生的 API 请求至少各一例。
-- [ ] 按创建响应中的用户编号再次读取该用户，说明这次观察能否证明服务重启后仍有这条记录。
+- [ ] 用 DevTools Network 记录至少 1 条静态资源请求（HTML/CSS/JS）和 2 条 API 请求（GET 与 POST）的 URL、方法、状态码和响应体。
+- [ ] 说明停止本地服务后，页面内纯本地交互仍能做什么、哪些操作会触发网络失败。
+- [ ] 对照帖子响应中的 `note` 和 `server.mjs` 的帖子处理代码，说明能否凭用户列表或状态码判断帖子已保存。
 
 <a id="p-0-1-2"></a>
 
@@ -56,140 +56,140 @@
 
 <a id="p-0-2-1"></a>
 
-## 0.2.1 环境观察任务
+## 0.2.1 综合观察：本机运行时、锁文件与 npm 脚本
 
-在示例副本中先检查 package.json 与锁文件，再记录 node/npm 版本并运行现有 info/start 脚本；依赖已就绪时不重复安装，需安装时按项目锁文件处理。
+检查 [0.2.1 package-demo](../../2-examples/00-environment/0.2-dev-environment/0.2.1.package-demo/README.md) 的 `package.json` 与 `package-lock.json`，记录本机 `node` / `npm` 版本并运行现有脚本。
 
-- [ ] 记录实际运行时版本、所选包管理器与对应脚本。
-- [ ] 解释 npm 脚本如何调用 Node 以及浏览器为何无需运行这段 CLI。
-- [ ] 指出依赖缺失与 Node 版本不符合要求的不同排查步骤。
+- [ ] 记录实际 Node / npm 版本、包管理器选择依据与 `npm run info` / `npm start` 的输出。
+- [ ] 解释 `npm run` 如何调用 Node 运行本地脚本，以及为什么浏览器端不会直接执行这段 CLI。
+- [ ] 分别写出“依赖缺失”与“Node 版本不匹配”的排查顺序。
 
 <a id="p-0-2-2"></a>
 
-## 0.2.2 环境观察任务
+## 0.2.2 综合观察：工作区配置、编辑器提示与 CLI 检查分工
 
-在练习副本中按配置说明启用格式化并检查 Problems；记录编辑器、CLI 和工作区设置分别承担的检查，不要求安装已删除的编辑器。
+在 [0.2.2 vscode-config](../../2-examples/00-environment/0.2-dev-environment/0.2.2.vscode-config/README.md) 的练习副本中验证格式化配置，梳理编辑器扩展与终端命令行的职责边界。
 
-- [ ] 保存一个有缩进问题的 HTML 后对比格式化差异。
-- [ ] 区分编辑器扩展提示与终端检查命令的实际结果。
-- [ ] 确认团队配置与个人设置分离，不提交个人路径和凭据。
+- [ ] 保存缩进凌乱的 `sample.html` 副本，记录格式化前后的差异。
+- [ ] 区分编辑器实时提示（依赖本地扩展）与终端 CLI 检查（团队/CI 的最终准绳）。
+- [ ] 确认团队共享配置（`.vscode/`）与个人本机配置分离，不提交个人路径或凭据。
 
 <a id="p-0-2-3"></a>
 
-## 0.2.3 环境观察任务
+## 0.2.3 综合观察：用 Chrome DevTools 编写可复现排障报告
 
-在已有 DevTools 示例中完成一次事件断点、一次网络观察和一次布局检查；用操作步骤记录可复现的问题报告。
+在 [0.2.3 DevTools 示例](../../2-examples/00-environment/0.2-dev-environment/0.2.3.devtools-demo.html) 中完成一次事件断点、一次网络请求（含 200 与 404 对比）和一次 390px 窄视口布局检查，整理成标准排障报告。
 
-- [ ] 报告包含 URL、复现步骤、预期、实际和相关面板证据。
-- [ ] 区分 Console 错误、HTTP 状态和 UI 结果。
-- [ ] 窄视口检查有明确 CSS 像素宽度，且不称为真机测试。
+- [ ] 报告包含访问 URL、复现步骤、预期结果、实际结果及对应面板（Elements / Console / Sources / Network）证据。
+- [ ] 明确区分 Console JS 报错、Network HTTP 状态码与页面 UI 显示三层现象。
+- [ ] 窄视口检查注明 CSS 像素宽度（如 `390px`），并标明它不替代真机测试。
 
 <a id="p-0-2-4"></a>
 
-## 0.2.4 环境观察任务
+## 0.2.4 综合观察：临时仓库的差异审查与选择暂存
 
-在单独的临时练习仓库中完成修改、diff、选择暂存与本地提交；不要在知识库或其他项目执行破坏性练习。
+在本次新建的临时目录（**不要在知识库仓库演练**）完成文件修改、`git diff` 审查、选择暂存与本地提交。
 
-- [ ] 展示工作区、暂存区和提交记录各自的变化。
-- [ ] 确认提交不包含 node_modules、凭据及无关文件。
-- [ ] 能够解释本地提交与远程推送的差异，练习不要求推送。
+- [ ] 记录工作区（`git diff`）、暂存区（`git diff --staged`）与本地提交（`git log --stat`）三阶段的状态变化。
+- [ ] 演示将误暂存的敏感/无关文件用 `git restore --staged` 移出暂存区且保留本地修改，确保提交不含 `node_modules` 或凭据。
+- [ ] 说明本地 `commit` 与远程 `push` 的边界（本任务仅做本地提交）。
 
 <a id="p-0-2-5"></a>
 
-## 0.2.5 环境观察任务
+## 0.2.5 综合观察：前端工具分层与单锁文件协作流程
 
-以 package-demo 为实际对象，把 manifest、lock、依赖目录、脚本与构建工具映射到熟悉的移动端概念，并注明相似范围。
+以 `package-demo` 为对象，把前端工具链分层映射到你熟悉的移动端（Gradle / CocoaPods / pub）体系。
 
-- [ ] 指出 package.json、package-lock.json 与 node_modules 的分工。
-- [ ] 说明 Node、npm、Vite 不属于同一层且示例未使用 Vite。
-- [ ] 给出不混用多个锁文件的依赖变更与复现流程。
+- [ ] 明确 `package.json`、`package-lock.json` 与 `node_modules` 的各自职责及移动端对应物。
+- [ ] 说明 Node.js（运行时）、npm/pnpm（包与脚本管理）、Vite（开发服务与构建器）分别在哪一层，以及为何 `package-demo` 无需 Vite 即可运行。
+- [ ] 写出一套不混用多锁文件的依赖升级与干净复现流程（如统一用 `npm ci`）。
 
 <a id="p-0-3-1"></a>
 
-## 0.3.1 环境观察任务
+## 0.3.1 综合观察：URL 结构、重复参数与 fragment 边界
 
-用无凭据的 https://example.com:8443/resources?q=Vue%203&page=2#intro 解析 URL，增加同名查询参数，再比较默认端口的归一化。
+用 [0.3.1 URL 解析示例](../../2-examples/00-environment/0.3-network-basics/0.3.1.url-parse-demo.html) 解析 `https://example.com:8443/resources?q=Vue%203&page=2#intro`，再对比学习资源目录页的锚点请求。
 
-- [ ] 正确标出 protocol、hostname、port、pathname、search 与 hash。
-- [ ] 说明 URLSearchParams 对空格和重复参数的处理，以实际输出为证。
-- [ ] 从本地目录的 Network 请求确认 fragment 不作为 HTTP 请求目标发送。
+- [ ] 准确标出 `protocol / hostname / port / pathname / search / hash`，并演示默认端口（`:443`）会被归一化为空字符串。
+- [ ] 用 `URLSearchParams` 演示空格编码（`%20` vs `+`）和同名多值参数（`append` / `getAll`）的实际输出。
+- [ ] 从资源目录的 Network 面板确认 `#fragment` 不会出现在发往服务器的 HTTP 请求目标中。
 
 <a id="p-0-3-2"></a>
 
-## 0.3.2 环境观察任务
+## 0.3.2 综合观察：HTTP 方法、状态码与 `fetch` 响应处理
 
-在本地 REST 服务依次读取、新增虚构用户、请求不存在 id；制作方法、状态码、请求/响应头与正文对照表。
+结合 [0.3.2 HTTP 方法示例](../../2-examples/00-environment/0.3-network-basics/0.3.2.http-methods-demo.html)（双端口服务）与本地 REST 服务，整理一份方法、状态码、头部与正文的实测对照表。
 
-- [ ] 记录至少 200、201、404 的实际请求结果。
-- [ ] 解释 fetch 遇到 HTTP 错误时为何仍需检查 response.ok。
-- [ ] 记录 Content-Type 与 JSON 正文对应关系，排除真实凭据。
+- [ ] 记录至少 `200`、`201`、`400`、`404` 四种状态码的实际方法、请求头/响应头（含 `Content-Type`）与响应体。
+- [ ] 解释为什么 `fetch` 在收到 `404/500` 时不会 reject，以及它和 Dio/Retrofit 默认行为的差异。
+- [ ] 对比服务端返回 `404` 与停止服务后的连接拒绝，说明代码应如何分流处理。
 
 <a id="p-0-3-3"></a>
 
-## 0.3.3 环境观察任务
+## 0.3.3 综合观察：HTTP 版本协议观察与性能边界
 
-按观察清单检查 Protocol 列，先记录本地服务，再选择自己获准访问的 HTTPS 站点；无法外网时只提交本地证据和版本机制分析。
+按 [0.3.3 HTTP 版本观察清单](../../2-examples/00-environment/0.3-network-basics/0.3.3.http-versions.md) 检查 DevTools Network 的 `Protocol` 列，先记本地服务，再视网络条件观察获准公开 HTTPS 站点。
 
-- [ ] 记录实际观察的协议和观察日期，不预填 h2/h3。
-- [ ] 说明本地 HTTP 服务不能证明生产 CDN 支持 HTTP/3。
-- [ ] 分析多路复用与资源体积为何是两个不同优化问题。
+- [ ] 记录观察对象、观察日期与实际 `Protocol` 值（离线时仅提交本地 `http/1.1` 证据并将外网项标为未验证）。
+- [ ] 说明为何本地 `http/1.1` 服务不能推断生产 CDN 的 HTTP/2 或 HTTP/3 支持情况。
+- [ ] 解释多路复用（解决连接并发排队）与资源体积优化（带宽下载 + JS 解析执行）为何是两个独立维度。
 
 <a id="p-0-3-4"></a>
 
-## 0.3.4 环境观察任务
+## 0.3.4 综合观察：客户端存储生命周期与 Cookie / Session / Token 分工
 
-仅用 demo-theme 等无敏感测试值比较刷新、独立新标签和关闭标签后的存储变化；在 Application 中清理本次键。
+在 [0.3.4 Cookie/Storage 示例](../../2-examples/00-environment/0.3-network-basics/0.3.4.storage-demo.html) 中用无敏感测试键测试三种浏览器存储，并结合理论梳理登录会话分工。
 
-- [ ] 分别记录 localStorage 与 sessionStorage 的观察条件和结果。
-- [ ] 说明服务端 Session 与浏览器 sessionStorage 不同。
-- [ ] 指出 JS Cookie 演示无法设置 HttpOnly，不声称已验证生产登录安全。
+- [ ] 分别记录刷新页面、新开独立空白标签页、复制标签页及关闭标签页后 `localStorage` 与 `sessionStorage` 的变化，最后清理测试键。
+- [ ] 用虚构数据画出“客户端持有的 Session ID（在 Cookie 或 Header 中）→ 服务端 Redis/数据库中的 Session 记录”的对应关系，并说明 `Set-Cookie` 响应头与 `Cookie` 请求头的分工。
+- [ ] 指出 `document.cookie` 无法读写 `HttpOnly` Cookie，并说明 Cookie+Session 与移动端 Bearer Token 的共同点与差异。
 
 <a id="p-0-3-5"></a>
 
-## 0.3.5 环境观察任务
+## 0.3.5 综合观察：DNS 解析链、Timing 阶段与 CDN 缓存边界
 
-按清单对获准公开域名记录一次 DNS 查询和浏览器 Timing；无法访问外网时解释预期链路并把实测字段标为未验证。
+按 [0.3.5 DNS 与 CDN 观察清单](../../2-examples/00-environment/0.3-network-basics/0.3.5.dns-cdn.md) 对获准公开域名做一次查询与 Timing 观察（离线时标明未验证并完成链路分析）。
 
-- [ ] 区分 DNS 解析、连接和请求等待所处阶段。
-- [ ] 解释缓存命中时 DNS 耗时可能不出现，不能填造数值。
-- [ ] 说明 CDN 缓存与 DNS 解析不是同一机制，不仅凭某个响应头断言命中。
+- [ ] 结合 DevTools Timing 区分 `DNS Lookup`、`Initial connection`、`SSL` 与 `Waiting (TTFB)` 所处阶段。
+- [ ] 解释为何 `127.0.0.1` 直连或 DNS 缓存命中时不会出现 DNS 耗时。
+- [ ] 说明 DNS 解析与 CDN 边缘缓存的分工，以及为何不能只凭单个响应头断言命中 CDN（需排除浏览器本地缓存）。
 
 <a id="p-0-3-6"></a>
 
-## 0.3.6 环境观察任务
+## 0.3.6 综合观察：TLS 证书链与 HTTPS 保护边界
 
-按清单观察获准 HTTPS 站点的证书域名、有效期和连接信息；对本地 HTTP 服务写出无法观察 TLS 的原因，不绕过证书警告。
+按 [0.3.6 TLS 观察清单](../../2-examples/00-environment/0.3-network-basics/0.3.6.tls-overview.md) 查看获准 HTTPS 站点的证书信息，并对比本地 HTTP 服务。
 
-- [ ] 记录证书观察对象和日期，不包含个人信息或凭据。
-- [ ] 区分证书信任、传输加密和应用授权三个问题。
-- [ ] 对 HTTP 页面与 HTTPS 页面的保护边界给出准确解释。
+- [ ] 记录证书观察对象、颁发机构、有效期和检查日期（离线时标明未验证），并说明为何本地 `http://127.0.0.1` 没有 TLS 信息。
+- [ ] 区分“证书信任（对方是谁）”“传输加密（路上防窃听篡改）”与“应用授权（你能否访问该数据）”三个独立层次。
+- [ ] 准确说明 HTTPS 能防什么、不能防什么（如不能替代服务端鉴权或 XSS 防护）。
 
 <a id="p-0-3-7"></a>
 
-## 0.3.7 环境观察任务
+## 0.3.7 综合观察：本地 REST CRUD、`204` 空体与内存生命周期
 
-在本地内存用户资源上完成列表、新增、部分修改、删除及不存在 id 的请求；记录服务器重启后数据状态。
+启动 [0.3.7 REST 教学服务](../../2-examples/00-environment/0.3-network-basics/0.3.7.rest-api-demo/README.md)，依次执行列表、详情、新增、缺字段报错、局部修改、删除和重启服务后的列表查询。
 
-- [ ] 记录 CRUD 对应方法、路径与实际状态码。
-- [ ] 说明删除后的 204 响应无需强行解析 JSON。
-- [ ] 明确内存示例无生产持久化和认证保障，不把重启丢失当数据库故障。
+- [ ] 记录 `GET / POST / PATCH / DELETE` 各自路径、请求体与实际状态码（`200 / 201 / 400 / 204 / 404`）。
+- [ ] 说明为什么 `DELETE` 返回 `204 No Content` 时必须在调用 `res.json()` 前判断空响应体。
+- [ ] 记录重启 `server.js` 后新增数据消失的现象，说明内存示例与持久化数据库的边界。
 
 <a id="p-0-3-8"></a>
 
-## 0.3.8 环境观察任务
+## 0.3.8 综合观察：WebSocket 握手、消息帧与断连状态
 
-启动教学 WS 服务并打开两个标签，以虚构消息观察广播；关闭自己启动的服务观察 close，再重启并手动重连。
+启动 [0.3.8 WebSocket 教学服务](../../2-examples/00-environment/0.3-network-basics/0.3.8.websocket-demo/README.md)，用两个浏览器标签观察连接、广播、主动关闭与服务端停止后的状态变化。
 
-- [ ] 记录 open、message、close 的实际触发条件。
-- [ ] 区分握手与消息帧，不把帧数当 HTTP 请求次数。
-- [ ] 说明极简服务的帧实现、鉴权和心跳边界，不复制为生产服务。
+- [ ] 记录 `open / message / close` 事件触发条件及 `readyState`（`0/1/2/3`）变化，对比主动关闭（`1000`）与停服异常关闭（`1006`）。
+- [ ] 在 DevTools Network → WS 中区分 HTTP `101` 握手请求与后续双向消息帧，说明发送 5 条消息不会产生 5 次 HTTP 请求。
+- [ ] 指出教学极简服务缺少鉴权、心跳与自动退避重连，明确不能直接用于生产。
 
 <a id="p-0-3-9"></a>
 
-## 0.3.9 环境观察任务
+## 0.3.9 综合观察：`fetch` 与移动端网络库的 4 层失败对照
 
-把同一个本地用户资源契约映射为 fetch 与熟悉的 Retrofit/Dio 调用流程，用伪代码解释请求、状态校验、解析、错误和取消边界，不新增 axios 依赖。
+基于本地 REST 服务同一个 `/api/users` 契约，对比 `fetch` 与你熟悉的 Retrofit / Dio 在请求封装、状态判断、解析、错误分层和取消请求上的写法差异（不新增 `axios` 依赖）。
 
-- [ ] 区分传输异常、非成功 HTTP、JSON 解析异常和业务失败。
-- [ ] 指出浏览器 CORS/凭据条件是原生客户端类比的额外边界。
-- [ ] 说明 localStorage 与 SharedPreferences 类比不等于安全存储保证。
+- [ ] 逐项对比 4 层失败场景：传输异常、非 2xx HTTP 状态、JSON 解析失败、业务错误码。
+- [ ] 用伪代码对照 `AbortController` 与 Coroutine `Job` / Dio `CancelToken` 的取消边界，并指出浏览器额外的 CORS/凭据约束。
+- [ ] 说明为何不能把 `localStorage` 等同于移动端的加密安全存储（Keystore / Keychain）。

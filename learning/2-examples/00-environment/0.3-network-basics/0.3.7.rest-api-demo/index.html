@@ -13,6 +13,7 @@
       padding: 0 16px;
       line-height: 1.5;
       color: #222;
+      overflow-wrap: anywhere;
     }
     h1 { font-size: 1.35rem; margin-bottom: 8px; }
     .tip {
@@ -29,6 +30,7 @@
       padding: 14px;
       margin-bottom: 12px;
     }
+    .card h2 { font-size: 1rem; margin-bottom: 6px; }
     label { font-size: 0.85rem; color: #555; display: block; margin-top: 6px; }
     input {
       width: 100%;
@@ -36,6 +38,7 @@
       border: 1px solid #ccc;
       border-radius: 6px;
       margin-top: 4px;
+      font-size: 14px;
     }
     button {
       margin-top: 10px;
@@ -46,6 +49,7 @@
       padding: 8px 12px;
       border-radius: 6px;
       cursor: pointer;
+      font-size: 13.5px;
     }
     button.secondary { background: #6c757d; }
     button.danger { background: #dc3545; }
@@ -54,42 +58,55 @@
       color: #d4d4d4;
       padding: 12px;
       border-radius: 6px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
       font-size: 12.5px;
       white-space: pre-wrap;
-      min-height: 120px;
+      min-height: 130px;
+      max-inline-size: 100%;
+      overflow-x: auto;
+      margin-top: 6px;
     }
-    ul { margin-top: 8px; padding-left: 18px; }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    ul { margin-top: 10px; padding-left: 18px; }
+    :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
   </style>
 </head>
 <body>
 <main>
   <h1>REST users CRUD</h1>
-  <div class="tip">同域请求本机 API。打开 DevTools → Network，对照方法与状态码。</div>
+  <div class="tip">
+    同源请求本机 <code>server.js</code>（数据仅存在内存中，重启即重置）。打开 DevTools → <strong>Network</strong>，对照方法、状态码与 <code>204</code> 空响应体。
+  </div>
 
   <div class="card">
-    <button id="reload">GET /api/users</button>
-    <button id="getMissing" class="secondary">GET 不存在的 id（404）</button>
+    <h2>查询（GET）</h2>
+    <button id="reload" type="button">GET /api/users</button>
+    <button id="getOne" class="secondary" type="button">GET /api/users/1</button>
+    <button id="getMissing" class="secondary" type="button">GET 不存在的 id（404）</button>
     <ul id="list"></ul>
   </div>
 
   <div class="card">
-    <strong>POST 创建</strong>
-    <label>name <input id="name" value="Grace" /></label>
-    <label>email <input id="email" value="grace@example.com" /></label>
-    <button id="create">POST /api/users</button>
+    <h2>创建（POST）</h2>
+    <label for="name">name</label>
+    <input id="name" value="Grace" />
+    <label for="email">email</label>
+    <input id="email" value="grace@example.com" />
+    <button id="create" type="button">POST /api/users（201）</button>
+    <button id="createBad" class="secondary" type="button">POST 缺字段（400）</button>
   </div>
 
   <div class="card">
-    <strong>PATCH / DELETE</strong>
-    <label>id <input id="id" type="number" value="1" /></label>
-    <label>新 name <input id="newName" value="Updated" /></label>
-    <button id="patch">PATCH</button>
-    <button id="del" class="danger">DELETE</button>
+    <h2>部分更新与删除（PATCH / DELETE）</h2>
+    <label for="id">id</label>
+    <input id="id" type="number" value="1" />
+    <label for="newName">新 name</label>
+    <input id="newName" value="Updated" />
+    <button id="patch" type="button">PATCH（200）</button>
+    <button id="del" class="danger" type="button">DELETE（204）</button>
   </div>
 
   <div class="card">
-    <strong>最近响应</strong>
+    <h2>最近一次操作响应（不被列表静默刷新覆盖）</h2>
     <pre id="out">等待操作…</pre>
   </div>
 
@@ -97,50 +114,103 @@
     const out = document.getElementById('out');
     const list = document.getElementById('list');
 
-    async function api(method, path, body) {
-      const res = await fetch(path, {
-        method,
-        headers: body ? { 'Content-Type': 'application/json' } : undefined,
-        body: body ? JSON.stringify(body) : undefined,
-      });
-      const text = await res.text();
-      let data = null;
-      try { data = text ? JSON.parse(text) : null; } catch { data = text; }
-      out.textContent = JSON.stringify({ method, path, status: res.status, ok: res.ok, data }, null, 2);
-      return { res, data };
-    }
-
-    async function reload() {
-      const { data } = await api('GET', '/api/users');
+    function renderUsers(items) {
       list.innerHTML = '';
-      (data?.data || []).forEach((u) => {
+      if (!items.length) {
+        const li = document.createElement('li');
+        li.textContent = '（当前列表为空；可新增用户或重启 server.js 恢复初始数据）';
+        list.appendChild(li);
+        return;
+      }
+      items.forEach((u) => {
         const li = document.createElement('li');
         li.textContent = `#${u.id} ${u.name} <${u.email}>`;
         list.appendChild(li);
       });
     }
 
-    document.getElementById('reload').onclick = reload;
+    async function refreshList() {
+      try {
+        const res = await fetch('/api/users');
+        if (!res.ok) return;
+        const payload = await res.json();
+        renderUsers(payload?.data || []);
+      } catch {
+        // 列表静默刷新失败时，保留 #out 中已显示的错误详情
+      }
+    }
+
+    async function api(method, path, body) {
+      try {
+        const res = await fetch(path, {
+          method,
+          headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+          body: body !== undefined ? JSON.stringify(body) : undefined,
+        });
+        let data = null;
+        let note = '';
+        if (res.status === 204) {
+          note = '204 No Content：响应体为空，不调用 res.json()';
+        } else {
+          const text = await res.text();
+          try {
+            data = text ? JSON.parse(text) : null;
+          } catch {
+            data = text;
+          }
+        }
+        out.textContent = JSON.stringify(
+          { method, path, status: res.status, ok: res.ok, ...(note ? { note } : {}), data },
+          null,
+          2,
+        );
+        return { res, data };
+      } catch (err) {
+        out.textContent = JSON.stringify(
+          {
+            method,
+            path,
+            error: '传输失败（请确认 server.js 仍在运行）',
+            detail: err.message,
+          },
+          null,
+          2,
+        );
+        return { res: null, data: null };
+      }
+    }
+
+    document.getElementById('reload').onclick = async () => {
+      const { res, data } = await api('GET', '/api/users');
+      if (res?.ok) renderUsers(data?.data || []);
+    };
+    document.getElementById('getOne').onclick = () => api('GET', '/api/users/1');
     document.getElementById('getMissing').onclick = () => api('GET', '/api/users/99999');
+
     document.getElementById('create').onclick = async () => {
-      await api('POST', '/api/users', {
+      const { res } = await api('POST', '/api/users', {
         name: document.getElementById('name').value,
         email: document.getElementById('email').value,
       });
-      reload();
+      if (res?.ok) await refreshList();
     };
+    document.getElementById('createBad').onclick = () =>
+      api('POST', '/api/users', { name: 'MissingEmail' });
+
     document.getElementById('patch').onclick = async () => {
       const id = document.getElementById('id').value;
-      await api('PATCH', `/api/users/${id}`, { name: document.getElementById('newName').value });
-      reload();
+      const { res } = await api('PATCH', `/api/users/${id}`, {
+        name: document.getElementById('newName').value,
+      });
+      if (res?.ok) await refreshList();
     };
     document.getElementById('del').onclick = async () => {
       const id = document.getElementById('id').value;
-      await api('DELETE', `/api/users/${id}`);
-      reload();
+      const { res } = await api('DELETE', `/api/users/${id}`);
+      if (res?.ok) await refreshList();
     };
 
-    reload();
+    refreshList();
   </script>
 </main>
 </body>

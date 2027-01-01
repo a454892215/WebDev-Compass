@@ -6,7 +6,7 @@
     {
       "id": "0.1.1",
       "theory": "learning/1-notes/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md",
-      "example": "learning/2-examples/00-environment/0.3-network-basics/0.3.7.rest-api-demo/README.md",
+      "example": "learning/2-examples/00-environment/0.1-what-is-web-app/0.1.1.request-response-demo.html",
       "exercise": "learning/3-exercises/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md",
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-1"
     },
@@ -83,7 +83,7 @@
     {
       "id": "0.3.2",
       "theory": "learning/1-notes/00-environment/0.3-network-basics/0.3.2.http-https.md",
-      "example": "learning/2-examples/00-environment/0.3-network-basics/0.3.7.rest-api-demo/README.md",
+      "example": "learning/2-examples/00-environment/0.3-network-basics/0.3.2.http-methods-demo.html",
       "exercise": "learning/3-exercises/00-environment/0.3-network-basics/0.3.2.http-https.md",
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-3-2"
     },

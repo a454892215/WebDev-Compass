@@ -13,9 +13,11 @@
       padding: 0 20px 60px;
       line-height: 1.6;
       color: #222;
+      overflow-wrap: anywhere;
     }
     h1 { margin-bottom: 8px; font-size: 1.5rem; }
-    .subtitle { color: #666; margin-bottom: 24px; font-size: 14px; }
+    .subtitle { color: #555; margin-bottom: 16px; font-size: 14px; }
+    .subtitle a { color: #1565c0; }
     .tip {
       background: #e8f4fd;
       border: 1px solid #90caf9;
@@ -23,6 +25,11 @@
       padding: 14px 18px;
       margin-bottom: 24px;
       font-size: 14px;
+    }
+    .tip code {
+      background: rgba(255, 255, 255, 0.7);
+      padding: 1px 4px;
+      border-radius: 4px;
     }
     .card {
       border: 1px solid #e0e0e0;
@@ -32,6 +39,14 @@
     }
     .card h2 { font-size: 1.1rem; margin-bottom: 8px; color: #1565c0; }
     .card .task { font-size: 13px; color: #555; margin-bottom: 12px; }
+    .note {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #444;
+      background: #f5f5f5;
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
     button {
       background: #1976d2;
       color: #fff;
@@ -45,6 +60,8 @@
     }
     button:hover { background: #1565c0; }
     button.secondary { background: #5c6bc0; }
+    button.warn { background: #c62828; }
+    button.warn:hover { background: #ad1457; }
     #demo-box {
       width: 120px;
       height: 80px;
@@ -58,8 +75,28 @@
       transition: background 0.2s;
     }
     #demo-box:hover { background: #f57c00; }
+    /* 故意制造样式优先级覆盖，供 Styles 与 Computed 对照观察 */
+    .notice {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 14px;
+      color: #2e7d32;
+      background: #f1f8e9;
+      border: 1px solid #c5e1a5;
+    }
+    #section-elements .notice.highlight {
+      color: #1565c0;
+      background: #e3f2fd;
+      border-color: #90caf9;
+    }
     #user-list { list-style: none; margin-top: 10px; }
     #user-list li { padding: 6px 0; border-bottom: 1px solid #eee; }
+    #network-status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #444;
+    }
     #log-area {
       background: #1e1e1e;
       color: #d4d4d4;
@@ -69,6 +106,9 @@
       font-size: 12px;
       min-height: 80px;
       margin-top: 10px;
+      white-space: pre-wrap;
+      max-inline-size: 100%;
+      overflow-x: auto;
     }
     .badge {
       display: inline-block;
@@ -78,85 +118,105 @@
       font-size: 12px;
       margin-right: 6px;
     }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    pre, #log {
+      max-inline-size: 100%;
+      overflow-x: auto;
+    }
+    :focus-visible {
+      outline: 3px solid #7638a8;
+      outline-offset: 3px;
+    }
   </style>
 </head>
 <body>
 <main>
   <h1>Chrome DevTools 六项面板练习</h1>
-  <p class="subtitle">对应笔记 0.2.3 · 请按阶段 0 README 通过本地教学服务打开，按 F12 开始</p>
+  <p class="subtitle">
+    对应笔记：<a href="../../../1-notes/00-environment/0.2-dev-environment/0.2.3.chrome-devtools.md">0.2.3 Chrome DevTools</a>
+    · 在仓库根目录执行 <code>node learning/2-examples/00-environment/server.mjs</code>，通过 <code>http://127.0.0.1:4180</code> 打开后按 F12 开始
+  </p>
 
   <div class="tip">
     <strong>开始前：</strong>打开 DevTools → Network 勾选 <strong>Disable cache</strong>；
-    Console 可勾选 <strong>Preserve log</strong>（跳转场景用，本页可选）。
+    需要在整页刷新或跳转时保留日志，可勾选 Console / Network 的 <strong>Preserve log</strong>。
   </div>
 
   <!-- 1. Elements -->
   <div class="card" id="section-elements">
-    <h2><span class="badge">Elements</span>1. 元素与样式</h2>
+    <h2><span class="badge">Elements</span>1. 元素、样式覆盖与计算值</h2>
     <p class="task">
-      任务：用选择器 (<kbd>Cmd+Shift+C</kbd>) 选中下方橙色方块 → 在 Styles 里把
-      <code>background</code> 改成 <code>#4caf50</code> → 在 :hov 勾选 :hover 预览悬停色。
+      任务 A：用元素选择器 (<kbd>Cmd+Shift+C</kbd>) 选中橙色方块 → 在 Styles 把 <code>background</code> 改为 <code>#4caf50</code> → 在 <code>:hov</code> 勾选 <code>:hover</code> 预览悬停色。<br>
+      任务 B：选中下方蓝色提示框，在 Styles 中观察 <code>.notice</code> 的绿色 <code>color</code> 如何被删除线划掉，再到 Computed 核对最终生效的蓝色值。
     </p>
     <div id="demo-box">方块</div>
+    <p id="cascade-demo" class="notice highlight">
+      CSS 优先级覆盖演示：此段同时匹配 <code>.notice</code>（绿）与 <code>#section-elements .notice.highlight</code>（蓝），最终显示蓝色。
+    </p>
   </div>
 
   <!-- 2. Console -->
   <div class="card" id="section-console">
-    <h2><span class="badge">Console</span>2. 控制台</h2>
+    <h2><span class="badge">Console</span>2. 控制台与错误堆栈</h2>
     <p class="task">
-      任务：点击下方按钮，在 Console 查看 log / table；在 Console 输入 <code>$0</code>（需先在 Elements 选中元素）。
+      任务：点击下方按钮，在 Console 分别查看 log / table / warn / error；点击 <code>console.error</code> 右侧的文件行号链接跳到源码；先在 Elements 选中任意元素再在 Console 输入 <code>$0</code>。
     </p>
     <button type="button" id="btn-console">输出调试信息</button>
     <button type="button" id="btn-error" class="secondary">触发 console.error</button>
-    <div id="log-area">Console 输出也会 mirror 到这里（可选对照）</div>
+    <div id="log-area">Console 输出也会同步显示在这里（每条独立换行）：</div>
   </div>
 
   <!-- 3. Network -->
   <div class="card" id="section-network">
-    <h2><span class="badge">Network</span>3. 网络请求</h2>
+    <h2><span class="badge">Network</span>3. 网络请求（200 vs 404）</h2>
     <p class="task">
-      任务：打开 Network 面板 → 点击「获取用户」→ 点开请求查看 Headers / Preview / Timing。
+      任务：打开 Network 面板并筛选 Fetch/XHR → 依次点击「获取用户 (200)」和「触发 404 请求」→ 对比两条请求的 Status、Headers、Preview 与页面 UI 状态。
     </p>
-    <button type="button" id="btn-fetch">获取用户 (GET)</button>
+    <button type="button" id="btn-fetch">获取用户 (GET 200)</button>
+    <button type="button" id="btn-fetch-404" class="warn">触发 404 请求</button>
+    <p id="network-status">尚未发起请求。</p>
     <ul id="user-list"></ul>
   </div>
 
   <!-- 4. Sources -->
   <div class="card" id="section-sources">
-    <h2><span class="badge">Sources</span>4. 源码与断点</h2>
+    <h2><span class="badge">Sources</span>4. 源码断点、事件断点与窄视口</h2>
     <p class="task">
-      任务：打开 Sources → 找到本页脚本 → 在 <code>debuggerDemo</code> 函数的 <code>console.log(message, secret);</code> 行设断点 → 点击按钮，观察 Scope 与 Call Stack。
+      任务 A（行断点）：打开 Sources → 找到本页文件 → 在 <code>debuggerDemo</code> 函数的 <code>console.log(message, secret);</code> 行设断点 → 点击按钮，观察 Scope 与 Call Stack。<br>
+      任务 B（事件断点）：在 Sources 右侧栏展开 <strong>Event Listener Breakpoints → Mouse</strong> 并勾选 <strong>click</strong>，再点按钮观察如何在不提前找行号的情况下停进回调。
     </p>
     <button type="button" id="btn-debug">运行 debuggerDemo()</button>
+    <p class="note">
+      <strong>Device Toolbar 提示：</strong>按 <kbd>Cmd+Shift+M</kbd>（Windows 为 <kbd>Ctrl+Shift+M</kbd>）切换到 <code>390px</code> 窄视口，检查页面是否出现横向滚动条；完成后记得取消勾选事件断点。注意：窄视口模拟不等同于真机测试。
+    </p>
   </div>
 
   <!-- 5. Performance -->
   <div class="card" id="section-performance">
     <h2><span class="badge">Performance</span>5. 性能录制</h2>
     <p class="task">
-      任务：Performance → Record → 点击「模拟重计算」→ Stop → 在 Main 线程查看长任务（黄色/红色区域）。
+      任务：Performance → Record → 点击「模拟重计算」→ Stop → 在 Main 线程查看长任务（超过 50ms 通常标有红色角标）。
     </p>
     <button type="button" id="btn-heavy">模拟重计算（耗时因设备而异）</button>
   </div>
 
   <!-- 6. Application -->
   <div class="card" id="section-application">
-    <h2><span class="badge">Application</span>6. 存储</h2>
+    <h2><span class="badge">Application</span>6. 本地存储</h2>
     <p class="task">
       任务：点击「写入 localStorage」→ Application → Local Storage → 本页 origin → 查看键
-      <code>compass-demo-theme</code>；再点「清除」验证。
+      <code>compass-demo-theme</code>；再点「清除」验证变化。
     </p>
     <button type="button" id="btn-storage-set">写入 localStorage</button>
     <button type="button" id="btn-storage-clear" class="secondary">清除</button>
-    <p id="storage-status" style="margin-top:10px;font-size:14px;color:#666;">当前：未设置</p>
+    <p id="storage-status" style="margin-top:10px;font-size:14px;color:#555;">当前：未设置</p>
   </div>
 
   <script>
     const logArea = document.getElementById('log-area');
+    const networkStatus = document.getElementById('network-status');
 
     function mirrorLog(msg) {
-      logArea.textContent += msg + '\n';
+      logArea.textContent += '\n' + msg;
     }
 
     // --- Console ---
@@ -165,26 +225,47 @@
       console.log('[0.2.3] 普通 log', { time: Date.now() });
       console.table(data);
       console.warn('[0.2.3] 这是一条 warn');
-      mirrorLog('已在 Console 输出 log / table / warn');
+      mirrorLog('[Console] 已输出 log / table / warn');
     });
 
     document.getElementById('btn-error').addEventListener('click', () => {
-      console.error('[0.2.3] 模拟错误：用于练习 Console 过滤 Error 级别');
-      mirrorLog('已输出 console.error');
+      console.error('[0.2.3] 模拟错误：点击右侧行号可定位到触发此日志的源码位置');
+      mirrorLog('[Console] 已输出 console.error（清屏不会消除该触发逻辑）');
     });
 
     // --- Network ---
     document.getElementById('btn-fetch').addEventListener('click', async () => {
       const list = document.getElementById('user-list');
       list.innerHTML = '<li>加载中…</li>';
+      networkStatus.textContent = '请求中：GET /stage0-api/users';
       try {
         const res = await fetch('/stage0-api/users');
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        console.log('[Network] status', res.status, res.statusText);
+        console.log('[Network] GET /stage0-api/users ->', res.status, res.statusText);
         const users = await res.json();
-        list.replaceChildren(...users.map((u) => { const li=document.createElement('li'); li.textContent=`${u.name} — ${u.email}`; return li; }));
+        list.replaceChildren(...users.map((u) => {
+          const li = document.createElement('li');
+          li.textContent = `${u.name} — ${u.email}`;
+          return li;
+        }));
+        networkStatus.textContent = `最近请求：GET /stage0-api/users → HTTP ${res.status}（渲染 ${users.length} 条记录）`;
       } catch (e) {
         list.textContent = `读取失败：${e.message}`;
+        networkStatus.textContent = `请求失败：${e.message}`;
+      }
+    });
+
+    document.getElementById('btn-fetch-404').addEventListener('click', async () => {
+      networkStatus.textContent = '请求中：GET /stage0-api/not-found';
+      try {
+        const res = await fetch('/stage0-api/not-found');
+        const body = await res.text();
+        console.warn('[Network 404 对照] fetch 未抛错，但 res.ok =', res.ok, 'status =', res.status, 'body =', body);
+        mirrorLog(`[Network] GET /stage0-api/not-found -> HTTP ${res.status} ${body}`);
+        networkStatus.textContent = `最近请求：GET /stage0-api/not-found → HTTP ${res.status}（UI 收到错误响应，未崩溃）`;
+      } catch (e) {
+        console.error('[Network] 连接异常', e);
+        networkStatus.textContent = `网络连接异常：${e.message}`;
       }
     });
 
@@ -236,7 +317,7 @@
     });
 
     updateStorageStatus();
-    console.log('[0.2.3] DevTools 练习页就绪。按卡片顺序完成六项任务。');
+    console.log('[0.2.3] DevTools 练习页就绪。请按卡片顺序完成六项任务。');
   </script>
 </main>
 </body>

@@ -13,9 +13,10 @@
       padding: 0 20px;
       line-height: 1.6;
       color: #222;
+      overflow-wrap: anywhere;
     }
     h1 { font-size: 1.4rem; margin-bottom: 6px; }
-    .sub { color: #666; margin-bottom: 16px; }
+    .sub { color: #666; margin-bottom: 16px; font-size: 0.95rem; }
     .tip {
       background: #eef6ff;
       border: 1px solid #b6d4fe;
@@ -23,6 +24,12 @@
       padding: 12px 14px;
       margin-bottom: 16px;
       font-size: 0.9rem;
+    }
+    .tip code {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      background: rgba(0, 0, 0, 0.06);
+      padding: 1px 4px;
+      border-radius: 4px;
     }
     .grid { display: grid; gap: 12px; }
     @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
@@ -32,12 +39,15 @@
       padding: 14px;
     }
     .card h2 { font-size: 1rem; margin-bottom: 8px; }
+    .card p { font-size: 0.88rem; color: #444; margin-bottom: 8px; }
+    label { display: block; font-size: 0.85rem; color: #444; margin-bottom: 4px; }
     input {
       width: 100%;
       padding: 8px 10px;
       margin-bottom: 8px;
       border: 1px solid #ccc;
       border-radius: 6px;
+      font-size: 14px;
     }
     button {
       background: #0d6efd;
@@ -57,71 +67,111 @@
       border-radius: 6px;
       padding: 10px;
       font-size: 12.5px;
-      overflow: auto;
+      max-inline-size: 100%;
+      overflow-x: auto;
       min-height: 64px;
       margin-top: 8px;
     }
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 6px;
+      table-layout: fixed;
+    }
+    .ref-table th, .ref-table td {
+      border: 1px solid #e5e5e5;
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: top;
+      word-break: break-word;
+    }
+    .ref-table th { background: #f7f7f7; width: 28%; }
     .full { grid-column: 1 / -1; }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
   </style>
 </head>
 <body>
 <main>
   <h1>Cookie · localStorage · sessionStorage</h1>
-  <p class="sub">对应笔记：<a href="../../../1-notes/00-environment/0.3-network-basics/0.3.4.cookie-session-localstorage-sessionstorage.md">0.3.4 存储</a></p>
+  <p class="sub">
+    对应笔记：<a href="../../../1-notes/00-environment/0.3-network-basics/0.3.4.cookie-session-localstorage-sessionstorage.md">0.3.4 Cookie / Session / Storage</a>
+    · <a href="../README.md">阶段 0 示例入口</a>
+  </p>
 
   <div class="tip">
-    建议用 <strong>Live Server</strong> 以 <code>http://</code> 打开。对照 DevTools → <strong>Application</strong>：
-    Local Storage / Session Storage / Cookies。
-    <br />另开一个同 URL 标签页，对比 sessionStorage 是否隔离；刷新后对比 localStorage 是否仍在。
-    <br /><strong>HttpOnly Cookie</strong> 无法由本页 JS 演示（需服务端 <code>Set-Cookie</code>）。
+    在仓库根目录运行 <code>node learning/2-examples/00-environment/server.mjs</code>，用
+    <code>http://127.0.0.1:4180/learning/2-examples/00-environment/0.3-network-basics/0.3.4.storage-demo.html</code> 打开本页，再配合 DevTools → <strong>Application</strong> 观察。
+    <br /><strong>标签页对比实验</strong>：先写入两侧数据，再分别测试「刷新当前页」「<strong>新开独立空白标签页</strong>访问同 URL（sessionStorage 为空）」与「<strong>右键复制标签页</strong>（获得一份初始副本，但后续修改互不同步）」。
   </div>
 
   <div class="grid">
     <div class="card">
-      <h2>localStorage</h2>
+      <h2>localStorage（同源持久）</h2>
       <label for="ls-key">localStorage 键</label>
       <input id="ls-key" placeholder="key" value="theme" />
       <label for="ls-val">localStorage 值</label>
       <input id="ls-val" placeholder="value" value="dark" />
       <div>
-        <button id="ls-set">写入</button>
-        <button id="ls-get" class="secondary">读取</button>
-        <button id="ls-del" class="danger">删除 key</button>
+        <button id="ls-set" type="button">写入</button>
+        <button id="ls-get" class="secondary" type="button">读取</button>
+        <button id="ls-del" class="danger" type="button">删除 key</button>
       </div>
       <pre id="ls-out"></pre>
     </div>
 
     <div class="card">
-      <h2>sessionStorage</h2>
+      <h2>sessionStorage（单标签页独立）</h2>
       <label for="ss-key">sessionStorage 键</label>
       <input id="ss-key" placeholder="key" value="wizardStep" />
       <label for="ss-val">sessionStorage 值</label>
       <input id="ss-val" placeholder="value" value="2" />
       <div>
-        <button id="ss-set">写入</button>
-        <button id="ss-get" class="secondary">读取</button>
-        <button id="ss-del" class="danger">删除 key</button>
+        <button id="ss-set" type="button">写入</button>
+        <button id="ss-get" class="secondary" type="button">读取</button>
+        <button id="ss-del" class="danger" type="button">删除 key</button>
       </div>
       <pre id="ss-out"></pre>
     </div>
 
     <div class="card full">
-      <h2>document.cookie（非 HttpOnly）</h2>
-      <label for="ck-pair">Cookie 键值（仅演示数据）</label>
+      <h2>document.cookie（仅非 HttpOnly 演示）</h2>
+      <p>修改键名（例如改成 <code>lang=zh-CN</code>）再点设置与删除，验证按当前键名精确清理。</p>
+      <label for="ck-pair">Cookie 键值（仅使用虚构偏好数据，勿写凭据）</label>
       <input id="ck-pair" placeholder="name=value" value="demo_pref=compact" />
       <div>
-        <button id="ck-set">设置（Max-Age=3600）</button>
-        <button id="ck-read" class="secondary">读取全部</button>
-        <button id="ck-del" class="danger">删除 demo_pref</button>
+        <button id="ck-set" type="button">设置（Max-Age=3600）</button>
+        <button id="ck-read" class="secondary" type="button">读取全部</button>
+        <button id="ck-del" class="danger" type="button">删除当前 Cookie</button>
       </div>
       <pre id="ck-out"></pre>
     </div>
 
     <div class="card full">
-      <h2>快照</h2>
-      <button id="refresh" class="secondary">刷新快照</button>
+      <h2>当前存储快照</h2>
+      <button id="refresh" class="secondary" type="button">刷新快照</button>
       <pre id="snap"></pre>
+    </div>
+
+    <div class="card full">
+      <h2>概念速查：Set-Cookie / Cookie / 服务端 Session 的分工</h2>
+      <p>本页为静态演示页，<strong>不包含后端登录服务或 Redis</strong>，因此无法通过 JS 演示 <code>HttpOnly</code> Cookie 或真实 Session 校验；对照下表理解完整登录链路：</p>
+      <table class="ref-table">
+        <tbody>
+          <tr>
+            <th scope="row"><code>Set-Cookie</code>（响应头）</th>
+            <td>登录成功后由<strong>服务端下发</strong>给浏览器，例如 <code>Set-Cookie: sid=abc123; HttpOnly; Secure; SameSite=Lax</code>。</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>Cookie</code>（请求头）</th>
+            <td>浏览器在后续符合条件的请求中自动带回给服务器（只传 <code>sid=abc123</code>，不回传属性）；<code>HttpOnly</code> 禁止页面 JS 读取。</td>
+          </tr>
+          <tr>
+            <th scope="row">服务端 Session 记录</th>
+            <td>保存在服务器 Redis / 数据库中的登录记录（如 <code>session:abc123 → { userId, expiresAt, revoked }</code>），与浏览器里的 <code>sessionStorage</code> 完全无关。</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
@@ -177,6 +227,10 @@
 
     document.getElementById('ck-set').onclick = () => {
       const pair = document.getElementById('ck-pair').value.trim();
+      if (!pair || !pair.includes('=')) {
+        document.getElementById('ck-out').textContent = '请输入 name=value 格式';
+        return;
+      }
       document.cookie = `${pair}; Path=/; Max-Age=3600; SameSite=Lax`;
       document.getElementById('ck-out').textContent = 'set: ' + pair;
       snapshot();
@@ -185,8 +239,14 @@
       document.getElementById('ck-out').textContent = document.cookie || '（空）';
     };
     document.getElementById('ck-del').onclick = () => {
-      document.cookie = 'demo_pref=; Path=/; Max-Age=0';
-      document.getElementById('ck-out').textContent = 'demo_pref cleared';
+      const pair = document.getElementById('ck-pair').value.trim();
+      const name = pair.split('=')[0].trim();
+      if (!name) {
+        document.getElementById('ck-out').textContent = '未检测到要删除的 Cookie 名称';
+        return;
+      }
+      document.cookie = `${name}=; Path=/; Max-Age=0`;
+      document.getElementById('ck-out').textContent = `${name} cleared`;
       snapshot();
     };
 

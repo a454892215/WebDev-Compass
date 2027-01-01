@@ -4,8 +4,8 @@
   "stage": 0,
   "initialStatus": "failed",
   "status": "passed",
-  "reviewedAt": "2026-11-26T11:39:02.903610+00:00",
-  "sourceFingerprint": "6935035c8b95b4445b1c78019b85d4df114f8cec2b2f0a61ed39a07debe21a68",
+  "reviewedAt": "2027-01-01T14:08:03+00:00",
+  "sourceFingerprint": "ee1efb559744193f876e89dcd09184986b76e94a31fa7df1b872f64cb79435bb",
   "criteria": [
     {
       "id": "R01",
@@ -123,6 +123,12 @@
       "blocking": true,
       "status": "closed",
       "resolution": "在0.3.4集中说明服务端Session管理、客户端Session ID/Token及Cookie机制，补Android/Flutter登录对照；0.1.4链接到正文，增量复核和示意未测边界见docs/audits/stage-0-review.md。"
+    },
+    {
+      "id": "S0-full-four-part-clarity",
+      "blocking": true,
+      "status": "closed",
+      "resolution": "2026-11-26全面重构阶段0全部19点四部分教案/示例/练习/综合任务，对齐stage-0.json映射并修复0.1.3/0.1.4/0.2.1/0.2.3/0.2.5/0.3.4/0.3.7/0.3.8/0.3.9多项事实与交互Bug；静态/链接/语法/契约全过，浏览器重跑边界见STAGE_0_1_ACCEPTANCE.md。"
     }
   ],
   "verification": [

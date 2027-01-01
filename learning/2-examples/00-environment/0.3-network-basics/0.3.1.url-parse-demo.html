@@ -8,14 +8,15 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      max-width: 720px;
+      max-width: 760px;
       margin: 40px auto;
       padding: 0 20px;
       line-height: 1.6;
       color: #222;
+      overflow-wrap: anywhere;
     }
     h1 { font-size: 1.4rem; margin-bottom: 6px; }
-    .sub { color: #666; margin-bottom: 20px; font-size: 0.95rem; }
+    .sub { color: #666; margin-bottom: 18px; font-size: 0.95rem; }
     .tip {
       background: #eef6ff;
       border: 1px solid #b6d4fe;
@@ -50,38 +51,53 @@
       border-collapse: collapse;
       margin-top: 16px;
       font-size: 14px;
+      table-layout: fixed;
     }
     th, td {
       border: 1px solid #e5e5e5;
       padding: 8px 10px;
       text-align: left;
       vertical-align: top;
+      word-break: break-word;
     }
-    th { background: #f7f7f7; width: 28%; }
+    th { background: #f7f7f7; width: 36%; }
     td code {
       font-family: ui-monospace, Menlo, monospace;
       word-break: break-all;
     }
+    .warn-note {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 400;
+      color: #8a4b00;
+    }
     .err { color: #b00020; margin-top: 12px; }
-  body { overflow-wrap: anywhere; } pre, #log { max-inline-size: 100%; overflow-x: auto; } :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
+    pre, #log { max-inline-size: 100%; overflow-x: auto; }
+    :focus-visible { outline: 3px solid #7638a8; outline-offset: 3px; }
   </style>
 </head>
 <body>
 <main>
   <h1>URL 结构解析</h1>
-  <p class="sub">对应笔记：<a href="../../../1-notes/00-environment/0.3-network-basics/0.3.1.url.md">0.3.1 URL</a></p>
+  <p class="sub">
+    对应笔记：<a href="../../../1-notes/00-environment/0.3-network-basics/0.3.1.url.md">0.3.1 URL</a>
+    · <a href="../README.md">阶段 0 示例入口</a>
+  </p>
 
   <div class="tip">
-    使用浏览器 <code>URL</code> 与 <code>URLSearchParams</code> API 拆解地址各部分。注意：<strong>hash 不会发送到服务器</strong>。
+    使用浏览器标准 <code>URL</code> 与 <code>URLSearchParams</code> 拆解地址。注意：<strong><code>#hash</code> 只在浏览器端生效，不会发往服务器</strong>；<code>URLSearchParams</code> 重新序列化时会把空格编成 <code>+</code>。
   </div>
 
-  <label for="url">输入 URL</label>
-  <input id="url" type="text" value="https://www.example.com:8443/api/users?q=%E4%B8%AD%E6%96%87&page=2#profile" />
+  <label for="url">输入完整 URL</label>
+  <input id="url" type="text" value="https://www.example.com:8443/api/users?q=Vue%203&page=2#profile" />
 
   <div class="row">
-    <button id="parse">解析</button>
+    <button id="parse" type="button">解析</button>
     <button id="sample" class="secondary" type="button">填入示例</button>
     <button id="bump" class="secondary" type="button">page + 1</button>
+    <button id="append-tag" class="secondary" type="button">追加同名参数 (append tag)</button>
+    <button id="toggle-port" class="secondary" type="button">默认端口对比 (:443 vs :8443)</button>
   </div>
 
   <p id="error" class="err" hidden></p>
@@ -93,18 +109,20 @@
     const input = document.getElementById('url');
     const tbody = document.querySelector('#result tbody');
     const errorEl = document.getElementById('error');
+    const sampleTags = ['js', 'web', 'vue', 'ts'];
+    let tagIndex = 0;
 
     const fields = [
-      ['href', '完整 URL'],
-      ['origin', 'Origin（协议+主机+端口）'],
-      ['protocol', '协议'],
-      ['username', '用户名'],
-      ['password', '密码'],
-      ['hostname', '主机名'],
-      ['port', '端口（默认端口为空）'],
-      ['pathname', '路径'],
-      ['search', '查询串'],
-      ['hash', '锚点'],
+      ['href', '完整 URL', ''],
+      ['origin', 'Origin（协议+主机+端口）', ''],
+      ['protocol', '协议', ''],
+      ['username', '用户名', '已不推荐使用：切勿把账号凭据写进 URL'],
+      ['password', '密码', '严禁把密码或 Token 写进 URL（会泄露到历史与日志）'],
+      ['hostname', '主机名', ''],
+      ['port', '端口（默认端口归一化为空）', ''],
+      ['pathname', '路径', ''],
+      ['search', '查询串', ''],
+      ['hash', '锚点（不发给服务器）', ''],
     ];
 
     function render() {
@@ -112,19 +130,44 @@
       tbody.innerHTML = '';
       try {
         const u = new URL(input.value.trim());
-        for (const [key, label] of fields) {
+        for (const [key, label, warn] of fields) {
           const tr = document.createElement('tr');
-          const th=document.createElement('th'); th.scope='row'; th.textContent=`${label} (${key})`;
-          const td=document.createElement('td'); td.textContent=u[key] || '（空）'; tr.append(th,td);
+          const th = document.createElement('th');
+          th.scope = 'row';
+          th.textContent = `${label} (${key})`;
+          if (warn) {
+            const note = document.createElement('span');
+            note.className = 'warn-note';
+            note.textContent = warn;
+            th.appendChild(note);
+          }
+          const td = document.createElement('td');
+          td.textContent = u[key] || '（空）';
+          tr.append(th, td);
           tbody.appendChild(tr);
         }
-        const params = [...u.searchParams.entries()]
-          .map(([k, v]) => `${k} = ${v}`)
-          .join('\n') || '（无）';
+
+        const entries = [...u.searchParams.entries()];
+        const paramsText = entries.map(([k, v]) => `${k} = ${v}`).join('\n') || '（无）';
         const tr = document.createElement('tr');
-        const th=document.createElement('th'); th.scope='row'; th.textContent='查询参数解码 (searchParams)';
-        const td=document.createElement('td'); td.style.whiteSpace='pre-wrap'; td.textContent=params; tr.append(th,td);
+        const th = document.createElement('th');
+        th.scope = 'row';
+        th.textContent = '查询参数解码 (searchParams.entries)';
+        const td = document.createElement('td');
+        td.style.whiteSpace = 'pre-wrap';
+        td.textContent = paramsText;
+        tr.append(th, td);
         tbody.appendChild(tr);
+
+        const tags = u.searchParams.getAll('tag');
+        const tagTr = document.createElement('tr');
+        const tagTh = document.createElement('th');
+        tagTh.scope = 'row';
+        tagTh.textContent = "同名参数 (getAll('tag'))";
+        const tagTd = document.createElement('td');
+        tagTd.textContent = tags.length ? JSON.stringify(tags) : '（无；可点击上方“追加同名参数”观察）';
+        tagTr.append(tagTh, tagTd);
+        tbody.appendChild(tagTr);
       } catch (e) {
         errorEl.hidden = false;
         errorEl.textContent = '无法解析：' + e.message;
@@ -132,10 +175,12 @@
     }
 
     document.getElementById('parse').addEventListener('click', render);
+
     document.getElementById('sample').addEventListener('click', () => {
-      input.value = 'https://api.example.com/v1/orders?status=open&limit=10#list';
+      input.value = 'https://example.com:8443/resources?q=Vue%203&page=2#intro';
       render();
     });
+
     document.getElementById('bump').addEventListener('click', () => {
       try {
         const u = new URL(input.value.trim());
@@ -145,9 +190,46 @@
         render();
       } catch (e) {
         errorEl.hidden = false;
-        errorEl.textContent = e.message;
+        errorEl.textContent = '无法修改：' + e.message;
       }
     });
+
+    document.getElementById('append-tag').addEventListener('click', () => {
+      try {
+        const u = new URL(input.value.trim());
+        const nextTag = sampleTags[tagIndex % sampleTags.length];
+        tagIndex += 1;
+        u.searchParams.append('tag', nextTag);
+        input.value = u.toString();
+        render();
+      } catch (e) {
+        errorEl.hidden = false;
+        errorEl.textContent = '无法追加：' + e.message;
+      }
+    });
+
+    document.getElementById('toggle-port').addEventListener('click', () => {
+      try {
+        const u = new URL(input.value.trim());
+        const raw = input.value.trim();
+        if (u.port === '8443') {
+          u.port = '443';
+          // 显式展示输入带 :443 时解析后 port 会被归一化为空
+          input.value = u.toString().replace(u.hostname, `${u.hostname}:443`);
+        } else if (raw.includes(':443')) {
+          u.port = '8443';
+          input.value = u.toString();
+        } else {
+          u.port = '443';
+          input.value = u.toString().replace(u.hostname, `${u.hostname}:443`);
+        }
+        render();
+      } catch (e) {
+        errorEl.hidden = false;
+        errorEl.textContent = '无法切换端口：' + e.message;
+      }
+    });
+
     render();
   </script>
 </main>
