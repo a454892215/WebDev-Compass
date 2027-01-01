@@ -23,9 +23,9 @@
 
 - [x] [0.1.1 **客户端—服务器（C/S）模型与请求—响应循环**](../learning/1-notes/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md)
 - [x] [0.1.2 **浏览器的角色：HTML/CSS/JS 解析、渲染、执行**](../learning/1-notes/00-environment/0.1-what-is-web-app/0.1.2.browser-role.md)
-- [x] [0.1.3 **单页应用（SPA）vs 多页应用（MPA）的区别与适用场景**](../learning/1-notes/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa.md)
+- [x] [0.1.3 **单页应用（SPA）与多页应用（MPA）的区别与适用场景**](../learning/1-notes/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa.md)
 - [x] [0.1.4 **同源策略与跨域问题的来源**](../learning/1-notes/00-environment/0.1-what-is-web-app/0.1.4.same-origin-policy.md)
-- [x] [0.1.5 📱 移动端对照：浏览器 ≈ WebView / 系统浏览器；SPA ≈ 单 Activity + Fragment 导航](../learning/1-notes/00-environment/0.1-what-is-web-app/0.1.5.mobile-comparison.md)
+- [x] [0.1.5 **移动端与 Web 开发对照：运行环境、导航、接口与安全边界**](../learning/1-notes/00-environment/0.1-what-is-web-app/0.1.5.mobile-comparison.md)
 
 
 

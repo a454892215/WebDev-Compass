@@ -7,9 +7,9 @@
       "exercise": "learning/3-exercises/00-environment/0.1-what-is-web-app/0.1.1.client-server-model.md",
       "task": "启动本地 REST 示例，读取列表，再提交仅含虚构姓名与示例邮箱的创建请求；给两次请求分别画出浏览器、服务器和内存数据的流向。",
       "acceptance": [
-        "记录读取与创建的 URL、方法、状态码、响应体，不用页面提示代替 Network 证据",
-        "指出页面静态资源请求与用户操作产生的 API 请求至少各一例",
-        "说明服务停止时前端能做什么，以及哪些数据只有服务器能返回"
+        "记录读取与创建的 URL、方法、状态码、响应体，不用页面提示代替 Network 证据。",
+        "指出页面静态资源请求与用户操作产生的 API 请求至少各一例。",
+        "按创建响应中的用户编号再次读取该用户，说明这次观察能否证明服务重启后仍有这条记录。"
       ]
     },
     {
@@ -17,11 +17,11 @@
       "theory": "learning/1-notes/00-environment/0.1-what-is-web-app/0.1.2.browser-role.md",
       "example": "learning/2-examples/00-environment/0.2-dev-environment/0.2.3.devtools-demo.html",
       "exercise": "learning/3-exercises/00-environment/0.1-what-is-web-app/0.1.2.browser-role.md",
-      "task": "在示例中分别修改一个 DOM 文本、一条 CSS 规则和一个事件处理断点，记录三个修改对页面的影响；刷新后区分源文件与运行期 DOM。",
+      "task": "打开开发者工具示例，观察按钮和一次点击引起的变化。把相同的分析方法用在资源目录中的一个元素上。",
       "acceptance": [
-        "提交 Elements 文本、Computed 样式与 Sources 断点各一项观察",
-        "说明 DOM 检查器修改为何通常在刷新后消失",
-        "区分 Node 终端和页面 Console 的 document 可用性"
+        "对照 HTML 源码和元素面板中的节点，解释浏览器解析 HTML 后得到的文档结构。",
+        "分别改变方块的背景色和宽度，对照计算样式与屏幕显示，说明哪次变化影响布局。",
+        "点击示例中的调试按钮，按代码分别指出注册监听器和输出结果的时机。设断点的操作留到 0.2.3。"
       ]
     },
     {
@@ -29,11 +29,11 @@
       "theory": "learning/1-notes/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa.md",
       "example": "learning/2-examples/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa-demo.html",
       "exercise": "learning/3-exercises/00-environment/0.1-what-is-web-app/0.1.3.spa-vs-mpa.md",
-      "task": "阅读旧 SPA/MPA 对照代码，标出真实导航、History 操作和纯文本模拟日志；再观察综合目录的锚点导航并分类，勿把它直接称为 SPA 路由。",
+      "task": "对比导航示例和资源目录中的页内链接。",
       "acceptance": [
-        "记录一次真实文档导航与一次当前文档内变化的区别",
-        "准确标明旧示例的 API 输出是模拟内容，不能充当抓包证据",
-        "对资源目录提出需要深链接时的刷新/前进/后退验收项"
+        "比较文档请求、网址和可见内容，分别找出文档导航、原文档内视图切换与页内定位。区分模拟日志和真实请求。",
+        "假设服务器已经返回首屏正文，说明还需要观察什么才能判断后续导航方式。",
+        "分别为可独立阅读的资料页和需要保留未提交编辑内容的工作区选择导航方式，说明依据。深链接刷新可选做。"
       ]
     },
     {
@@ -41,11 +41,11 @@
       "theory": "learning/1-notes/00-environment/0.1-what-is-web-app/0.1.4.same-origin-policy.md",
       "example": "learning/2-examples/00-environment/0.1-what-is-web-app/0.1.4.same-origin-demo.html",
       "exercise": "learning/3-exercises/00-environment/0.1-what-is-web-app/0.1.4.same-origin-policy.md",
-      "task": "列出本地目录页、REST 服务和假设的另一个端口的 origin；阅读旧示例实际请求地址，纠正“请求成功就是同源”的判断。无需主动请求外网。",
+      "task": "按运行说明打开双端口示例。假设资源目录也从 http://127.0.0.1:4180 打开。",
       "acceptance": [
-        "对协议、主机、有效端口逐项比较三组 URL",
-        "说明允许 CORS 的跨源成功请求仍然跨源",
-        "区分浏览器拒绝读取响应、网络故障与服务返回 HTTP 错误的观察依据"
+        "比较页面和接口的协议、主机、有效端口。指出改用 4181 端口后哪个条件变化。",
+        "对照同源读取、跨源允许和跨源未获许可三种结果，分别记录是否发出请求、是否收到响应、脚本能否读取。",
+        "用实际响应中的 Access-Control-Allow-Origin 解释哪个服务器允许哪个页面源读取。选做预检时，在 OPTIONS 响应中查允许的方法。"
       ]
     },
     {
@@ -53,11 +53,11 @@
       "theory": "learning/1-notes/00-environment/0.1-what-is-web-app/0.1.5.mobile-comparison.md",
       "example": "learning/2-examples/00-environment/0.3-network-basics/0.3.7.rest-api-demo/README.md",
       "exercise": "learning/3-exercises/00-environment/0.1-what-is-web-app/0.1.5.mobile-comparison.md",
-      "task": "围绕本地资源目录与 REST 服务，写一张 Android/Flutter 经验迁移清单：哪些协议概念可复用，哪些浏览器限制必须重新验证。",
+      "task": "设想在系统浏览器、应用内嵌网页和原生应用中展示同一份资源。用本地用户接口作为共用数据的例子，不要求开发移动应用。",
       "acceptance": [
-        "列出至少三项可复用概念和三项平台差异",
-        "用同源策略与浏览器存储各举一个不能照搬原生端设计的例子",
-        "说明桌面与手机可以共享业务约定而分别设计 UI"
+        "比较系统浏览器和内嵌网页由谁承载，说明单页视图返回与原生页面返回为何可能不同。",
+        "选取用户接口的一个字段，说明各端可共用的数据约定，以及可分别设计的界面。",
+        "依据双端口示例，说明为什么原生网络请求成功，仍需单独验证网页脚本的跨源读取权限。"
       ]
     },
     {

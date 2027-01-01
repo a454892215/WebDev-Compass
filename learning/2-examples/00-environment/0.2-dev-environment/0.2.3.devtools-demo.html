@@ -126,7 +126,7 @@
   <div class="card" id="section-sources">
     <h2><span class="badge">Sources</span>4. 源码与断点</h2>
     <p class="task">
-      任务：打开 Sources → 找到本页脚本 → 在 <code>debuggerDemo</code> 函数内行号处设断点 → 点击按钮，观察 Scope 与 Call Stack。
+      任务：打开 Sources → 找到本页脚本 → 在 <code>debuggerDemo</code> 函数的 <code>console.log(message, secret);</code> 行设断点 → 点击按钮，观察 Scope 与 Call Stack。
     </p>
     <button type="button" id="btn-debug">运行 debuggerDemo()</button>
   </div>
@@ -191,7 +191,7 @@
     // --- Sources breakpoint demo ---
     function debuggerDemo() {
       const secret = 42;
-      const message = '在此行设断点可查看 secret 与 message';
+      const message = '在下一行设断点可查看 secret 与 message';
       console.log(message, secret);
       return secret * 2;
     }

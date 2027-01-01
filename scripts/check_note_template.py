@@ -6,13 +6,14 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
-from check_knowledge import links_in, resolve_link
+from check_knowledge import POINT, links_in, resolve_link
 
 ROOT = Path(__file__).resolve().parents[1]
 PILOT = ROOT / 'learning/1-notes/00-environment/0.1-what-is-web-app'
 SECTIONS = ['## 一、本节需要掌握的知识点', '## 二、核心知识总结', '## 三、详细讲解与案例']
 ITEM = re.compile(r'([1-9]\d*)\. \*\*([^*]+)\*\*：(.+)')
 QUIZ = '### 本节自测'
+CRITERION = re.compile(r'- \[[ xX]\] \*\*([^*]+)\*\*：(.+)')
 
 
 def prose(text, errors):
@@ -25,7 +26,7 @@ def prose(text, errors):
                 fence = ''
         elif match := re.match(r'(`{3,}|~{3,})', line):
             fence = match[1]
-        elif line and line != '---':
+        elif line and line != '---' and not re.fullmatch(r'<a id="[^"]+"></a>', line):
             yield line
     if fence:
         errors.append('代码块没有结束')
@@ -48,11 +49,13 @@ def wording_hints(section, name, sentence, goal=None):
         yield 'Q06 请说明具体能力或关系，避免只重复知识点名称'
 
 
-def check(text, hints=None):
+def check(text, hints=None, review=None):
     errors = []
     lines = list(prose(text, errors))
     if not lines or not lines[0].startswith('# ') or sum(x.startswith('# ') for x in lines) != 1:
         errors.append('首行应为唯一的一级标题')
+    elif review is not None:
+        review['标题'] = lines[0][2:].strip()
     if [x for x in lines if x.startswith('## ')] != SECTIONS:
         return errors + ['请按顺序保留三个二级标题：' + '、'.join(SECTIONS)]
     first, second, third = map(lines.index, SECTIONS)
@@ -61,6 +64,10 @@ def check(text, hints=None):
 
     if not any(re.fullmatch(r'> 前置知识：.+', x) for x in lines[1:first]):
         errors.append('请写明前置知识，没有则写「> 前置知识：无」')
+    if review is not None:
+        review['前置'] = [x[2:] for x in lines[1:first] if x.startswith('> 前置知识：')]
+        review['附加小节'] = [x.lstrip('# ') for x in lines[third+1:]
+                           if re.match(r'^#{3,6} ', x) and not x.startswith('### 3.') and x != QUIZ]
     level = 2
     for line in lines[third+1:]:
         if heading := re.match(r'^(#+) ', line):
@@ -73,6 +80,7 @@ def check(text, hints=None):
 
     def items(rows, section):
         names = []
+        entries = {}
         for number, row in enumerate(rows, 1):
             m = ITEM.fullmatch(row)
             if not m or not m[2].strip() or not m[3].strip():
@@ -82,6 +90,9 @@ def check(text, hints=None):
                 errors.append(f'{section}编号应为 {number}')
             name, sentence = m[2].strip(), m[3].strip()
             names.append(name)
+            if hints is not None and sentence in entries.values():
+                hints.append(f'{section}第 {number} 条「{name}」Q08 与其他条目内容相同，请区分能力')
+            entries[name] = sentence
             if section == '目标':
                 objectives[name] = sentence
             if hints is not None and section in ('目标', '总结'):
@@ -93,6 +104,8 @@ def check(text, hints=None):
                     errors.append(f'「{m[2]}」总结有 {count} 个汉字，最多 40 个')
             if section == '自测' and not m[3].endswith(('？', '?')):
                 errors.append(f'「{m[2]}」自测请写成问题')
+        if review is not None:
+            review[section] = entries
         return names
 
     goals = items(lines[first+1:second], '目标')
@@ -110,6 +123,8 @@ def check(text, hints=None):
         errors.append('需要一个「### 本节自测」')
     for n, (start, end) in enumerate(zip(headings, headings[1:] + [len(lines)])):
         body = lines[start+1:end]
+        if review is not None and n < len(goals):
+            review.setdefault('详解', {})[goals[n]] = next((x for x in body if not x.startswith('#')), '')
         if n < len(goals) and not any(not x.startswith('#') for x in body):
             errors.append(f'「{goals[n]}」缺少文字讲解')
         if lines[start] == QUIZ and items(body, '自测') != goals:
@@ -123,7 +138,7 @@ def mappings(manifest):
     return {point['theory']: point for point in data['points']}
 
 
-def check_links(file, text, root):
+def check_links(file, text, root, review=None):
     """按阶段清单核对配套资料。文件和锚点是否存在由知识地图检查器验证。"""
     if not file.is_relative_to(root / 'learning/1-notes'):
         return []
@@ -139,10 +154,96 @@ def check_links(file, text, root):
     for key in ('example', 'exercise', 'practice'):
         if resolve_link(root / 'index.md', point[key], root) not in targets:
             errors.append(f'缺少配套链接 {point[key]}')
+    if review is not None:
+        errors.extend(check_scope(file, root, point, review))
     return errors
 
 
-def main(paths):
+def plain_title(title):
+    """忽略地图中的加粗、行内代码标记和斜线旁的排版空格。"""
+    return re.sub(r'\s*/\s*', '/', title.replace('**', '').replace('`', '').strip())
+
+
+@lru_cache(maxsize=None)
+def map_titles(root):
+    result = {}
+    for source in sorted((root / 'knowledge-map').glob('[0-9][0-9]-*.md')):
+        text = source.read_text(encoding='utf-8')
+        rows = text.splitlines()
+        for link in links_in(text):
+            if not link.checkbox:
+                continue
+            target = resolve_link(source, link.target, root)
+            label = re.match(r'^\s*-\s+\[[ xX]\]\s+\[(.+?)\]\(', rows[link.line-1])
+            if target and label:
+                result.setdefault(target[0], []).append(plain_title(label[1]))
+    return result
+
+
+def check_exercise(text, review):
+    errors = []
+    lines = list(prose(text, errors))
+    if [x for x in lines if x.startswith('# ')] != ['# ' + review['标题'] + '：独立练习']:
+        errors.append('Q07 练习标题应为教案标题加「：独立练习」')
+    if lines.count('## 验收标准') != 1:
+        return errors + ['Q10 练习应有唯一的「## 验收标准」']
+    criteria = {}
+    names = []
+    for line in lines[lines.index('## 验收标准')+1:]:
+        if line.startswith('## '):
+            break
+        item = CRITERION.fullmatch(line)
+        if not item or not item[1].strip() or not item[2].strip():
+            errors.append('Q10 验收项应写成「- [ ] **名称**：可观察的结果」')
+            continue
+        name = item[1].strip()
+        names.append(name)
+        criteria.setdefault(name, []).append(item[2].strip())
+    review['验收'] = criteria
+    goals = list(review['目标'])
+    # 项目要求每篇至少两项验收。只有一个目标时，用两种证据验证同一能力。
+    if names != (goals * 2 if len(goals) == 1 else goals):
+        errors.append('Q10 验收项名称和顺序须对应目标，单目标需两项同名验收')
+    if len({x for group in criteria.values() for x in group}) < len(names):
+        errors.append('Q11 验收内容重复，请分别写出可核对的证据')
+    return errors
+
+
+def check_scope(file, root, point, review):
+    number = POINT.match(file.name)
+    if not number or not review['标题'].startswith(number[1] + ' '):
+        return ['Q07 文件名编号与教案标题编号不一致']
+    errors = []
+    titles = map_titles(root).get(file, [])
+    if point.get('id') != number[1] or titles != [plain_title(review['标题'])]:
+        errors.append(f'Q07 核对阶段编号、地图链接及标题，地图中找到 {titles}')
+    review['地图'] = titles
+    review['配套'] = [point[key] for key in ('example', 'exercise', 'practice')]
+    exercise = resolve_link(root / 'index.md', point['exercise'], root)
+    if not exercise or not exercise[0].is_relative_to(root / 'learning/3-exercises') or not exercise[0].is_file():
+        return errors + ['Q10 未找到配套独立练习']
+    return errors + check_exercise(exercise[0].read_text(encoding='utf-8'), review)
+
+
+def show_review(file, review):
+    print(f"\n{file}  {review['标题']}")
+    print(*review['前置'])
+    if review['附加小节']:
+        print('核对辅助和选读范围', '、'.join(review['附加小节']))
+    if '地图' in review:
+        print('地图', *review['地图'])
+        print('配套', *review['配套'])
+    for n, (name, goal) in enumerate(review['目标'].items(), 1):
+        print(f'  3.{n} {name}  目标 {goal}')
+        for section in ('总结', '详解', '自测'):
+            print('   ', section if section != '详解' else '详解开头', review[section][name])
+        for criterion in review.get('验收', {}).get(name, []):
+            print('    验收', criterion)
+
+
+def main(paths, review=False):
+    map_titles.cache_clear()
+    mappings.cache_clear()
     files = set()
     for path in paths:
         candidates = path.rglob('*.md') if path.is_dir() else [path]
@@ -156,7 +257,12 @@ def main(paths):
     for file in sorted(files):
         text = file.read_text(encoding='utf-8')
         hints = []
-        errors = check(text, hints) + check_links(file.resolve(), text, ROOT)
+        record = {}
+        errors = check(text, hints, record)
+        if not errors:
+            errors.extend(check_links(file.resolve(), text, ROOT, record))
+            if review:
+                show_review(file, record)
         hint_count += len(hints)
         for hint in hints:
             print(f'{file}：表达提示 {hint}')
@@ -165,10 +271,15 @@ def main(paths):
             print(f'{file}：' + '；'.join(errors))
     print(f'教案格式检查：共 {len(files)} 篇，通过 {len(files)-failed} 篇，失败 {failed} 篇')
     print(f'表达提示 {hint_count} 条。技术准确性和内容覆盖仍需逐点复核。')
+    if review:
+        print('请通读正文和任务后复核。Q07 标题承诺有无遗漏或越界？Q08 每点能否单独验证？'
+              'Q09 哪些内容可后置？Q10 换个案例还能测到同一能力吗？Q11 哪个反例能推翻结论？')
     return int(bool(failed))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('paths', nargs='*', type=Path, default=[PILOT])
-    raise SystemExit(main(parser.parse_args().paths))
+    parser.add_argument('--review', action='store_true', help='并排展示每点的目标、总结、详解开头、自测和练习验收依据')
+    args = parser.parse_args()
+    raise SystemExit(main(args.paths, args.review))

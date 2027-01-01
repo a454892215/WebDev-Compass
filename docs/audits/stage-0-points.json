@@ -12,10 +12,10 @@
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-1",
       "result": "passed",
       "review": {
-        "theory": "区分本地/远端服务器、HTTP交互与纯本地交互，静态资源并非永不变化。",
-        "example": "本地GET数组与POST201回显运行，标明不持久化。",
-        "exercise": "读取/创建/停服分类具体。",
-        "practice": "对应请求流向与客户端/服务器职责。"
+        "theory": "用请求方向判断角色，区分请求目标、响应状态和实际业务结果。",
+        "example": "本地用户接口创建后按同一编号读回，区分当前可读和持久保存。",
+        "exercise": "区分文档请求、接口请求和本地交互，说明证据能支持的结论。",
+        "practice": "画出请求和响应的方向，按资源和操作核对网络记录。"
       },
       "evidence": [
         "docs/audits/stage-0-review.md",
@@ -31,10 +31,10 @@
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-2",
       "result": "passed",
       "review": {
-        "theory": "修正JS逐行编译、GPU简化和固定RN Bridge类比，原生与WebView分开。",
-        "example": "DevTools页面DOM/网络/Storage运行，面板手动操作作为学习步骤。",
-        "exercise": "DOM/CSS/断点和刷新恢复有明确产出。",
-        "practice": "运行期与源文件差异观察对应目标。"
+        "theory": "从文档结构、样式计算、渲染和脚本执行解释浏览器职责。",
+        "example": "验证方块颜色与宽度变化，在输出语句处暂停并检查已初始化的变量。",
+        "exercise": "区分无效声明与被覆盖的声明，比较事件注册与执行。断点操作选做。",
+        "practice": "对照文档节点、布局变化和点击输出说明浏览器的处理步骤。"
       },
       "evidence": [
         "docs/audits/stage-0-review.md",
@@ -50,10 +50,10 @@
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-3",
       "result": "passed",
       "review": {
-        "theory": "明确导航组织和SSR/SSG渲染时机是不同维度；RN仅类比，框架主线改Vue/Nuxt。",
-        "example": "真实文档导航/客户端切换区分，假fetch标为模拟；深链接与回到初始历史条目已复验。",
-        "exercise": "要求区分真实导航、History和模拟日志。",
-        "practice": "项目锚点不冒充SPA路由。"
+        "theory": "用文档变化区分导航方式，另行判断首屏生成方式，并按使用场景选型。",
+        "example": "实测文档导航与原文档内的视图切换，路径无扩展名返回 403，缺失的 HTML 返回 404。",
+        "exercise": "用主文档请求和视图变化核对导航，给出选型理由，不能用模拟日志证明接口调用。",
+        "practice": "对照目录锚点、独立资料页与保留编辑状态的工作区。"
       },
       "evidence": [
         "docs/audits/stage-0-review.md",
@@ -69,10 +69,10 @@
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-4",
       "result": "passed",
       "review": {
-        "theory": "2026-11-26专项复核：补请求网页/目标服务器双向CORS表；修正fetch失败位置、SOP/CSRF案例、原生请求边界、代理目标路径及按钮说明。其余四部分及2026-11-24浏览器证据复用，范围见stage-0-review.md。 同日追加：区分读取Cookie、浏览器按策略携带目标Cookie与CORS读取响应；补五步流程、HttpOnly和SameSite等限制，明确新Cookie场景未实测。 增加至0.3.4会话概念与移动端对照的链接。",
-        "example": "替换外网误标同源演示，双端口同源/允许CORS/拒绝CORS三分支实测。",
-        "exercise": "origin逐项比较及错误分类具体。",
-        "practice": "跨源成功不等于同源，有对应证据任务。"
+        "theory": "区分源的判定、读取规则、失败原因和跨源许可方向。Cookie 与代理选读。",
+        "example": "本地双端口对比跨源许可与拒绝。允许方法和请求头出现在预检响应。",
+        "exercise": "用网络与控制台证据区分连接失败和读取受限。预检观察选做。",
+        "practice": "比较页面和接口的源，分别说明请求是否发出以及响应能否读取。"
       },
       "evidence": [
         "docs/audits/stage-0-review.md",
@@ -88,10 +88,10 @@
       "practice": "learning/4-practice/00-environment/tasks.md#p-0-1-5",
       "result": "passed",
       "review": {
-        "theory": "删除RN就是SPA与架构完全相同等绝对类比，修正Vue/Nuxt主线。",
-        "example": "复用本地REST实测，类比无需新造工程。",
-        "exercise": "三项可迁移/三项差异可验收。",
-        "practice": "平台边界与桌面手机业务/UI取舍对照。"
+        "theory": "从运行环境、导航、接口约定和网页跨源读取比较移动端与 Web。",
+        "example": "验证用户接口的 200 与 404，并用同一跨源地址对照服务响应与浏览器读取结果。",
+        "exercise": "分别解释网页与原生返回记录、共用字段和读取限制。未实测移动应用。",
+        "practice": "用资源目录案例判断浏览器、内嵌网页和原生应用的实现差异。"
       },
       "evidence": [
         "docs/audits/stage-0-review.md",
