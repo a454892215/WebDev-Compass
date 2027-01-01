@@ -29,6 +29,36 @@ NOTE = """# 0.1.1 测试
 
 
 class TemplateTests(unittest.TestCase):
+    def test_wording_hints(self):
+        for code, original, replacement in [
+            ('Q01', '找出请求方法。', '分清谁显示列表，谁检查访问权限。'),
+            ('Q02', '方法表示操作。', '请求一定会成功。'),
+            ('Q03', '找出请求方法。', '用一个按钮说明网页技术的分工。'),
+            ('Q04', '方法表示操作。', '它决定操作。'),
+            ('Q05', '方法表示操作。', '找出请求方法。'),
+            ('Q06', '找出请求方法。', '了解请求的相关知识。'),
+        ]:
+            with self.subTest(code=code):
+                hints = []
+                self.assertEqual(check(NOTE.replace(original, replacement), hints), [])
+                self.assertIn(code, ' '.join(hints))
+
+    def test_questions_and_examples_in_details_are_allowed(self):
+        hints = []
+        text = NOTE.replace('方法是什么？', '谁发送请求？').replace(
+            '查看请求方法。', '例如，查看请求方法。\n```text\n1. **请求**：谁发送请求？\n```')
+        self.assertEqual(check(text, hints), [])
+        self.assertEqual(hints, [])
+
+    def test_cli_distinguishes_hints_and_errors(self):
+        with tempfile.TemporaryDirectory() as folder, redirect_stdout(StringIO()) as output:
+            file = Path(folder) / 'lesson.md'
+            file.write_text(NOTE.replace('找出请求方法。', '谁发起请求？'))
+            self.assertEqual(main([file]), 0)
+            self.assertIn('lesson.md：表达提示 目标第 1 条「请求」Q01', output.getvalue())
+            file.write_text(file.read_text().replace('方法表示操作', '字'*41))
+            self.assertEqual(main([file]), 1)
+
     def test_limit(self):
         self.assertEqual(check(NOTE.replace('方法表示操作', 'HTTP ' + '字'*40)), [])
         self.assertIn('41', str(check(NOTE.replace('方法表示操作', '字'*41))))

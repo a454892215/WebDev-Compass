@@ -31,7 +31,24 @@ def prose(text, errors):
         errors.append('代码块没有结束')
 
 
-def check(text):
+def wording_hints(section, name, sentence, goal=None):
+    """提示值得复核的写法。词语本身不能决定技术结论是否正确。"""
+    if re.search(r'谁|各管什么|怎么回事|看一看|看看|[？?]$', sentence):
+        yield 'Q01 请明确技术对象和职责，把口语提问留给详解或自测'
+    if re.search(r'一定会|总是|绝对|永远|必然|任何情况下', sentence):
+        yield 'Q02 请核对绝对表述的成立条件和例外'
+    if re.search(r'例如|比如|以.+为例|用一个.+说明', sentence):
+        yield 'Q03 请检查是否用单个案例代替了一般规律'
+    if re.search(r'上述|如前所述|前面提到|^(它们?|这个|这些|这样)', sentence):
+        yield 'Q04 请明确指代对象，确保单独阅读也能理解'
+    if section == '总结' and (sentence == goal or re.match(r'^(了解|理解|掌握|学会|熟悉)', sentence)):
+        yield 'Q05 请直接给出结论，避免重复学习目标'
+    if re.fullmatch(r'(初步|深入|充分)?(了解|理解|掌握|学会|熟悉)' + re.escape(name)
+                    + r'(的相关知识|的基本概念)?[。.]?', sentence) or '相关知识点' in sentence:
+        yield 'Q06 请说明具体能力或关系，避免只重复知识点名称'
+
+
+def check(text, hints=None):
     errors = []
     lines = list(prose(text, errors))
     if not lines or not lines[0].startswith('# ') or sum(x.startswith('# ') for x in lines) != 1:
@@ -52,6 +69,8 @@ def check(text):
                 errors.append(f'标题层级有误：{line}')
             level = depth
 
+    objectives = {}
+
     def items(rows, section):
         names = []
         for number, row in enumerate(rows, 1):
@@ -61,7 +80,13 @@ def check(text):
                 continue
             if m[1] != str(number):
                 errors.append(f'{section}编号应为 {number}')
-            names.append(m[2].strip())
+            name, sentence = m[2].strip(), m[3].strip()
+            names.append(name)
+            if section == '目标':
+                objectives[name] = sentence
+            if hints is not None and section in ('目标', '总结'):
+                for hint in wording_hints(section, name, sentence, objectives.get(name)):
+                    hints.append(f'{section}第 {number} 条「{name}」{hint}')
             if section == '总结':
                 count = len(re.findall(r'[\u3400-\u9fff\U00020000-\U0002fa1f]', m[3]))
                 if count > 40:
@@ -127,13 +152,19 @@ def main(paths):
             return 2
         files.update(found)
     failed = 0
+    hint_count = 0
     for file in sorted(files):
         text = file.read_text(encoding='utf-8')
-        errors = check(text) + check_links(file.resolve(), text, ROOT)
+        hints = []
+        errors = check(text, hints) + check_links(file.resolve(), text, ROOT)
+        hint_count += len(hints)
+        for hint in hints:
+            print(f'{file}：表达提示 {hint}')
         if errors:
             failed += 1
             print(f'{file}：' + '；'.join(errors))
     print(f'教案格式检查：共 {len(files)} 篇，通过 {len(files)-failed} 篇，失败 {failed} 篇')
+    print(f'表达提示 {hint_count} 条。技术准确性和内容覆盖仍需逐点复核。')
     return int(bool(failed))
 
 
