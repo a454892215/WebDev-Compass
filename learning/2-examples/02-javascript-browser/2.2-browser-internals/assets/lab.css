@@ -1,1 +1,183 @@
-*{box-sizing:border-box}body{margin:0;color:#183247;background:#f5f8fb;font:1rem/1.65 system-ui,sans-serif}main{max-inline-size:64rem;margin:auto;padding:1.2rem}h1{font-size:clamp(1.4rem,4vw,2rem)}a{color:#075781}button,input,select{font:inherit;max-inline-size:100%;padding:.5rem}button{margin:.3rem .3rem .3rem 0}button:disabled{opacity:.65}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #a34f00;outline-offset:3px}section{background:white;border:1px solid #b9ccdc;border-radius:.5rem;padding:1rem;margin:1rem 0;min-inline-size:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:1rem;background:#e5edf4;min-block-size:4rem}code{overflow-wrap:anywhere}iframe{inline-size:100%;block-size:13rem;border:1px solid #abc}img{max-inline-size:100%;block-size:auto}#card{inline-size:180px;block-size:80px;background:#0b6866;color:white;padding:1rem;max-inline-size:100%}#card.wide{inline-size:260px;background:#8b380c}#card.gone{display:none}.rows{display:flex;flex-wrap:wrap;gap:5px}.rows>div{inline-size:100px;block-size:20px;background:#087b69}.track{padding:1rem;overflow:auto}.track #card{transition:transform .12s} .hint{color:#46596b}@media(prefers-reduced-motion:reduce){.track #card{transition:none}}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #183247;
+  background: #f5f8fb;
+  font: 1rem/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+main {
+  max-inline-size: 64rem;
+  margin: auto;
+  padding: 1.2rem;
+}
+
+h1 {
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  line-height: 1.3;
+  margin-block: 0.5rem 1rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin-block: 1rem 0.5rem;
+}
+
+a {
+  color: #075781;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  max-inline-size: 100%;
+  padding: 0.5rem 0.85rem;
+}
+
+button {
+  margin: 0.3rem 0.35rem 0.3rem 0;
+  border: 1px solid #8aa4ba;
+  border-radius: 0.35rem;
+  background: #ffffff;
+  color: #183247;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: #eaf2f8;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid #a34f00;
+  outline-offset: 3px;
+}
+
+section {
+  background: #ffffff;
+  border: 1px solid #b9ccdc;
+  border-radius: 0.5rem;
+  padding: 1rem;
+  margin: 1rem 0;
+  min-inline-size: 0;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border-radius: 0.4rem;
+  background: #e5edf4;
+  min-block-size: 4rem;
+  margin-block: 0.5rem;
+}
+
+code {
+  overflow-wrap: anywhere;
+}
+
+iframe {
+  inline-size: 100%;
+  block-size: 13rem;
+  border: 1px solid #abc;
+  border-radius: 0.35rem;
+  background: #ffffff;
+}
+
+img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-block: 0.75rem;
+}
+
+.status-badge {
+  display: inline-block;
+  max-inline-size: 100%;
+  margin: 0.5rem 0;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.35rem;
+  border: 1px solid #b9ccdc;
+  background: #eef5fa;
+  color: #183247;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.status-badge[data-state="ready"] {
+  border-color: #7eb89c;
+  background: #e8f6ef;
+  color: #0e4f34;
+}
+
+.status-badge[data-state="active"] {
+  border-color: #d69e4a;
+  background: #fff6e5;
+  color: #6b4300;
+}
+
+#card {
+  inline-size: 180px;
+  block-size: 80px;
+  background: #0b6866;
+  color: #ffffff;
+  padding: 1rem;
+  border-radius: 0.35rem;
+  max-inline-size: 100%;
+}
+
+#card.wide {
+  inline-size: 260px;
+  background: #8b380c;
+}
+
+#card.gone {
+  display: none;
+}
+
+.rows {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-block: 0.75rem;
+}
+
+.rows > div {
+  inline-size: 100px;
+  block-size: 20px;
+  background: #087b69;
+  border-radius: 2px;
+}
+
+.track {
+  padding: 1rem;
+  overflow: auto;
+  border: 1px dashed #b9ccdc;
+  border-radius: 0.4rem;
+  margin-block: 0.75rem;
+}
+
+.track #card {
+  transition: transform 0.12s;
+}
+
+.hint {
+  color: #46596b;
+  font-size: 0.92rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track #card {
+    transition: none;
+  }
+}

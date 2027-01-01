@@ -3,8 +3,8 @@
   "ruleVersion": 1,
   "stage": 2,
   "status": "passed",
-  "reviewedAt": "2026-11-24T15:32:20.681652+00:00",
-  "sourceFingerprint": "55f3c8f5bee3a67705ccd4bbaf95d750a274025ad226391db7275feccc323e04",
+  "reviewedAt": "2027-01-01T14:08:03+00:00",
+  "sourceFingerprint": "4a01788829d32a5bec2c36a1710cc4ce5fa60c0499955f232ca0bd9cc925f270",
   "criteria": [
     {
       "id": "R01",
@@ -108,6 +108,12 @@
       "blocking": true,
       "status": "closed",
       "resolution": "取消默认错误上报并显示回退，实际Worker错误/恢复两项通过。"
+    },
+    {
+      "id": "S2-clarity-format-and-idb-abort",
+      "blocking": true,
+      "status": "closed",
+      "resolution": "2026-11-26重构阶段2全部33点四部分教案与练习，格式化全部33个演示与4-practice源码，补齐29个button type属性并修复2.3.3中止忽略输入问题；静态/语法/链接/契约全过，交互HTML浏览器复跑边界已记入STAGE_2_ACCEPTANCE.md。"
     }
   ],
   "verification": [

@@ -1,3 +1,39 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cookie：传输属性、脚本可见性与认证边界 · WebDev Compass</title><link rel="stylesheet" href="./assets/lab.css"><script type="module" src="./assets/storage.mjs"></script></head>
-<body data-lesson="2.3.2"><main><p><a href="../../../1-notes/02-javascript-browser/2.3-browser-storage/2.3.2.cookie.md">返回原理</a> · <a href="./README.md">示例目录</a></p><h1>Cookie：传输属性、脚本可见性与认证边界</h1><p class="hint">先预测，再操作；实验不上传用户输入。权限类测试明确区分受控模拟与真实系统行为。</p><section><h2>动手实验</h2><p>仅本机4193服务提供Cookie回显；不读取其他Cookie值。此HTTP实验不验证Secure或真实跨站SameSite。</p><button id="set">设置演示Cookie</button><button id="read">比较脚本与服务端</button><button id="clear">删除演示Cookie</button></section><h2>实际结果</h2><pre id="output" role="status" data-state="idle">等待主动操作。</pre><noscript><p>脚本未启用，请阅读原理与步骤，保留静态内容。</p></noscript></main></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Cookie：传输属性、脚本可见性与认证边界 · WebDev Compass</title>
+    <link rel="stylesheet" href="./assets/lab.css">
+    <script type="module" src="./assets/storage.mjs"></script>
+  </head>
+  <body data-lesson="2.3.2">
+    <main>
+      <p>
+        <a href="../../../1-notes/02-javascript-browser/2.3-browser-storage/2.3.2.cookie.md">返回原理</a>
+        ·
+        <a href="./README.md">示例目录</a>
+      </p>
+      <h1>Cookie：传输属性、脚本可见性与认证边界</h1>
+      <p class="hint">
+        比较普通 Cookie 与 <code>HttpOnly</code> Cookie 的脚本可见性差异：服务端收到 <code>stage2_http</code>，但页面 <code>document.cookie</code> 看不到它。
+      </p>
+      <section>
+        <h2>动手实验</h2>
+        <p>
+          仅本机 4193 服务提供 Cookie 回显；不读取其他 Cookie 值。此本机 HTTP 实验不验证 <code>Secure</code> 或真实跨站 <code>SameSite</code>。
+        </p>
+        <div class="actions">
+          <button id="set" type="button">设置演示Cookie</button>
+          <button id="read" type="button">比较脚本与服务端</button>
+          <button id="clear" type="button">删除演示Cookie</button>
+        </div>
+      </section>
+      <h2>实际结果</h2>
+      <pre id="output" role="status" data-state="idle">等待主动操作。</pre>
+      <noscript>
+        <p>脚本未启用，请阅读原理与步骤，保留静态内容。</p>
+      </noscript>
+    </main>
+  </body>
+</html>

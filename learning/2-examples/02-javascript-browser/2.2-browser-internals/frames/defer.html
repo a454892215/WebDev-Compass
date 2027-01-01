@@ -1,1 +1,25 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>defer真实外部脚本</title><script>window.lessonLog=[];document.addEventListener('DOMContentLoaded',()=>lessonLog.push('DCL'));</script><script src="../assets/ordered-script.js?label=A&amp;delay=160" defer></script><script src="../assets/ordered-script.js?label=B&amp;delay=20" defer></script></head><body><main><h1>defer外部脚本实验</h1><p>日志由外部脚本写入。</p><script>lessonLog.push('parse-tail');</script></main></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>defer 真实外部脚本</title>
+    <script>
+      window.lessonLog = [];
+      document.addEventListener('DOMContentLoaded', () => {
+        window.lessonLog.push('DCL');
+      });
+    </script>
+    <script src="../assets/ordered-script.js?label=A&amp;delay=160" defer></script>
+    <script src="../assets/ordered-script.js?label=B&amp;delay=20" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>defer 外部脚本实验</h1>
+      <p>A 延迟 160ms、B 延迟 20ms，但解析完成后仍严格按 A → B → DCL 顺序执行。</p>
+      <script>
+        window.lessonLog.push('parse-tail');
+      </script>
+    </main>
+  </body>
+</html>

@@ -1,15 +1,90 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>严格模式：把隐式错误转为明确失败 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.9"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.9.use-strict.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.9 严格模式：把隐式错误转为明确失败</h1><p>为什么模块中的漏写变量、失去接收者或写只读属性更容易暴露错误？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>// 本片段保存为ES模块。
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.9 严格模式：把隐式错误转为明确失败 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.9">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.9.use-strict.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.9.use-strict.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.9 严格模式：把隐式错误转为明确失败</h1>
+    <p>本页同时加载了一个传统非严格脚本（<code>assets/classic.js</code>）与一个自动严格的 ES Module（<code>assets/experiments.mjs</code>），用真实执行结果对照两者差异。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：同页实测 ESM 严格模式 vs 经典非严格脚本</h2>
+      <p class="hint">先预测 <code>moduleThisUndefined</code>、<code>classicThisGlobal</code>、<code>undeclaredError</code>、<code>readonlyError</code> 与 <code>accidentalGlobal</code>，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="cmp-heading">
+      <h2 id="cmp-heading">对照速览：为什么两段看似相同的函数结果不同？</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>检查项</th>
+              <th>经典非严格脚本（<code>&lt;script&gt;</code>）</th>
+              <th>ES Module（<code>&lt;script type="module"&gt;</code>）</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>普通函数裸调 <code>this</code></td>
+              <td>指向 <code>globalThis</code>（<code>classicThisGlobal: true</code>）</td>
+              <td>为 <code>undefined</code>（<code>moduleThisUndefined: true</code>）</td>
+            </tr>
+            <tr>
+              <td>给未声明变量赋值</td>
+              <td>静默污染全局对象</td>
+              <td>抛出 <code>ReferenceError</code>，不污染全局</td>
+            </tr>
+            <tr>
+              <td>修改冻结对象属性</td>
+              <td>静默失败，无提示</td>
+              <td>抛出 <code>TypeError</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs 与 assets/classic.js）</summary>
+      <pre tabindex="0"><code>// 本片段保存为 ES Module（自动严格模式）
 function receiver() { return this; }
 console.log(receiver()); // undefined
+
 try { stage2UnDeclaredName = 1; } catch (error) {
   console.log(error.name); // ReferenceError
 }
+
 const fixed = Object.freeze({ value: 1 });
 try { fixed.value = 2; } catch (error) {
   console.log(error.name); // TypeError
-}</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script src="./assets/classic.js"></script><script type="module" src="./assets/lab.mjs"></script></body></html>
+}</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script src="./assets/classic.js"></script>
+  <script type="module" src="./assets/lab.mjs"></script>
+</body>
+</html>

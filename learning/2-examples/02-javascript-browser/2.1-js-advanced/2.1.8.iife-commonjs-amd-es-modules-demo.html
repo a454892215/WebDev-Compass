@@ -1,15 +1,81 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>模块化演进：理解旧格式，实际使用ES Modules · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.8"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.8.iife-commonjs-amd-es-modules.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.8 模块化演进：理解旧格式，实际使用ES Modules</h1><p>浏览器执行require为什么报错？一个模块多次导入为何通常共享一次求值后的状态？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>// counter.mjs（独立文件）
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.8 模块化演进：理解旧格式，实际使用 ES Modules · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.8">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.8.iife-commonjs-amd-es-modules.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.8.iife-commonjs-amd-es-modules.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.8 模块化演进：理解旧格式，实际使用 ES Modules</h1>
+    <p>同一解析 URL 的 ES Module 在页面中只求值一次，多次导入共享同一个模块实例，且导出的 <code>let</code> 变量是<strong>实时只读绑定（Live Binding）</strong>。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：动态 import 单例复用与 IIFE 私有状态</h2>
+      <p class="hint">先预测 <code>sameModule</code>、<code>incrementObserved</code>、<code>secondObserved</code> 与 <code>iifePrivate</code>，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+      <p class="hint"><strong>累计绑定提示</strong>：每次点击“运行实验”，<code>./assets/counter.mjs</code> 内部的 <code>value</code> 都会继续累增（不会自动清零），标准输出里的 <code>incrementObserved: 1</code> 和 <code>secondObserved: 1</code> 测量的是本次递增前后的差值 <code>+1</code>。</p>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="esm-heading">
+      <h2 id="esm-heading">交互体验：连续点击观察累计 Live Binding</h2>
+      <p>点击下方按钮，动态导入两次 <code>./assets/counter.mjs</code> 并调用 <code>first.increment()</code>，观察两个引用读到的累计值始终完全同步：</p>
+      <div class="controls">
+        <button id="esm-step" class="btn-secondary" type="button">调用 first.increment() 并对比两个导入引用</button>
+      </div>
+      <pre id="esm-out" tabindex="0" aria-live="polite">尚未触发交互递增。点击按钮观察 counter.mjs 的实时累计值。</pre>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs）</summary>
+      <pre tabindex="0"><code>// counter.mjs（独立文件）
 export let value = 0;
 export function increment() { value += 1; return value; }
 
-// main.mjs（另一个文件，通过HTTP加载）
-const first = await import(&quot;./counter.mjs&quot;);
-const second = await import(&quot;./counter.mjs&quot;);
+// main.mjs（通过本地 HTTP 加载）
+const first = await import("./counter.mjs");
+const second = await import("./counter.mjs");
 console.log(first === second); // true
 first.increment();
-console.log(second.value); // 1：live binding</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+console.log(second.value); // 1（继续调用则变为 2、3...）</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    const out = document.querySelector('#esm-out');
+    document.querySelector('#esm-step').addEventListener('click', async () => {
+      const first = await import('./assets/counter.mjs');
+      const second = await import('./assets/counter.mjs');
+      const before = second.value;
+      first.increment();
+      out.textContent = [
+        `first === second：${first === second}（同 URL 模块只初始化一次）`,
+        `递增前 second.value：${before}`,
+        `调用 first.increment() 后：`,
+        `- first.value  = ${first.value}`,
+        `- second.value = ${second.value}（实时绑定，无需重新导入即同步变化）`,
+      ].join('\n');
+    });
+  </script>
+</body>
+</html>

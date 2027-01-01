@@ -1,12 +1,21 @@
 # 阶段 2 独立练习
 
-前置为阶段1原生语言、DOM、异步与布局。先按[阶段阅读顺序](../../1-notes/02-javascript-browser/README.md)学习；每个点先预测，再独立实现/排错，最后对照参考。
+[阶段 2 理论笔记](../../1-notes/02-javascript-browser/README.md) · [代码示例](../../2-examples/02-javascript-browser/README.md) · [综合实践](../../4-practice/02-javascript-browser/README.md) · [逐点综合任务](../../4-practice/02-javascript-browser/tasks.md)
 
-- [2.1 JavaScript进阶](./2.1-js-advanced/README.md)：11项。
-- [2.2 浏览器与缓存](./2.2-browser-internals/README.md)：9项。
-- [2.3 浏览器存储](./2.3-browser-storage/README.md)：4项。
-- [2.4 Web API](./2.4-web-apis/README.md)：9项。
+> **前置**：阶段 1 的原生 JavaScript、DOM、异步与布局基础。建议按 [阶段 2 推荐阅读顺序](../../1-notes/02-javascript-browser/README.md#推荐阅读顺序) 推进，学完一篇理论并跑通配套实验后，立即完成对应独立练习。
 
-练习记录需包括输入/操作、预期、实际、原因及修正，不要求额外教学表格。权限、网络和设备条件不满足时写明具体未验证范围；不要以模拟结果证明真实系统行为。
+## 章节练习入口
 
-[综合项目](../../4-practice/02-javascript-browser/README.md) · [逐点综合任务](../../4-practice/02-javascript-browser/tasks.md)
+| 章节 | 练习数 | 重点演练能力 | 建议推进顺序 |
+| --- | ---: | --- | --- |
+| [2.1 JavaScript 进阶练习](./2.1-js-advanced/README.md) | 11 | 严格模式排错、调用栈与微任务预测、原型/this 绑定、克隆隔离、可取消防抖与资源清理 | `2.1.9 → 2.1.3 → 2.1.1 → 2.1.2 → 2.1.4 → 2.1.5 → 2.1.6 → 2.1.10 → 2.1.11`（`2.1.7`、`2.1.8` 按需选做） |
+| [2.2 浏览器与缓存练习](./2.2-browser-internals/README.md) | 9 | 进程归属判断、消除布局抖动、脚本加载时机、HTTP `304` 验证与离线缓存清理 | `2.2.1 → 2.2.2 → 2.2.3 → 2.2.6 → 2.2.4 → 2.2.7 → 2.2.8`（`2.2.5` 结合回做，`2.2.9` 选修） |
+| [2.3 浏览器存储练习](./2.3-browser-storage/README.md) | 4 | Web Storage 损坏容错、Cookie 安全属性辨析、IndexedDB 事务回滚与架构选型 | `2.3.1 → 2.3.2 → 2.3.3 → 2.3.4` |
+| [2.4 Web API 练习](./2.4-web-apis/README.md) | 9 | History 路由恢复、三类 Observer 避坑、File/Worker 竞态保护与权限回退设计 | 优先完成 `2.4.7` 与 `2.4.1`–`2.4.3`，再按需演练其余 5 项 |
+
+## 四步练习建议
+
+1. **先做预测**：动手前先写下预期输出、网络请求顺序或状态变化，不直接翻看参考要点。
+2. **在副本中实现与排错**：完成「动手任务」后，按「排错任务」主动复现故障代码并定位根因。
+3. **逐条对照验收**：围绕「验收标准」检查正常路径、异常回退与清理逻辑是否闭环；涉及真实权限或真机条件无法在当前环境复现时，如实记录未测边界。
+4. **回到综合项目串联**：完成章节练习后，前往 [阅读队列与草稿](../../4-practice/02-javascript-browser/README.md) 与 [33 项逐点综合任务](../../4-practice/02-javascript-browser/tasks.md)，把单点机制放到完整应用中检验。

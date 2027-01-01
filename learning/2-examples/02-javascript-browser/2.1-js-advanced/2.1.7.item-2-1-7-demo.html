@@ -1,11 +1,93 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>柯里化与函数组合：小型可复用转换 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.7"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.7.item-2-1-7.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.7 柯里化与函数组合：小型可复用转换</h1><p>多个列表使用相似过滤条件时，如何固定一部分参数并复用，不把简单逻辑变成抽象迷宫？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>const hasMinLength = min =&gt; text =&gt; text.length &gt;= min;
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.7 柯里化与函数组合：小型可复用转换 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.7">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.7.item-2-1-7.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.7.item-2-1-7.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.7 柯里化与函数组合：小型可复用转换</h1>
+    <p>把固定参数的配置抽成小型工厂函数（如 <code>hasMinLength(3)</code>），再用 <code>pipe</code> 串联纯同步清洗步骤，可以让数组转换保持无副作用且易于复用。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：pipe 规范化与参数化过滤</h2>
+      <p class="hint">先预测 <code>prepared</code>、<code>filtered</code> 与 <code>sourceUnchanged</code>，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="pipe-heading">
+      <h2 id="pipe-heading">交互体验：自定义标签列表与最小长度过滤器</h2>
+      <div class="controls">
+        <label for="tags-input">
+          标签（逗号分隔）：
+          <input id="tags-input" type="text" value="  Vue 3  , js,  Nuxt 4 , ts ">
+        </label>
+        <label for="min-len">
+          最小长度：
+          <input id="min-len" type="number" min="1" max="20" value="3">
+        </label>
+        <button id="pipe-run" class="btn-secondary" type="button">执行转换</button>
+      </div>
+      <pre id="pipe-out" tabindex="0" aria-live="polite">调整输入或最小长度查看 pipe 与 hasMinLength(min) 的输出。</pre>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs）</summary>
+      <pre tabindex="0"><code>const hasMinLength = min =&gt; text =&gt; text.length &gt;= min;
 const normalize = text =&gt; text.trim().toLowerCase();
 const pipe = (...steps) =&gt; value =&gt; steps.reduce((v, step) =&gt; step(v), value);
-const prepare = pipe(normalize, text =&gt; text.replaceAll(&quot; &quot;, &quot;-&quot;));
-console.log([&quot;  Vue 3  &quot;, &quot; Nuxt &quot;].map(prepare)); // vue-3, nuxt
-console.log([&quot;js&quot;, &quot;vue&quot;].filter(hasMinLength(3))); // vue</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+const prepare = pipe(normalize, text =&gt; text.replaceAll(" ", "-"));
+
+console.log(["  Vue 3  ", " Nuxt "].map(prepare)); // ["vue-3", "nuxt"]
+console.log(["js", "vue"].filter(hasMinLength(3))); // ["vue"]</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    const hasMinLength = min => text => text.length >= min;
+    const normalize = text => text.trim().toLowerCase();
+    const pipe = (...steps) => value => steps.reduce((v, step) => step(v), value);
+    const prepare = pipe(normalize, text => text.replaceAll(/\s+/g, '-'));
+
+    const tagsEl = document.querySelector('#tags-input');
+    const minEl = document.querySelector('#min-len');
+    const outEl = document.querySelector('#pipe-out');
+
+    function update() {
+      const raw = tagsEl.value.split(',').filter(item => item.trim().length > 0);
+      const min = Math.max(1, Number(minEl.value) || 1);
+      const slugged = raw.map(prepare);
+      const kept = slugged.filter(hasMinLength(min));
+      outEl.textContent = [
+        `原始数组：${JSON.stringify(raw)}`,
+        `经 pipe(normalize, toSlug) 后：${JSON.stringify(slugged)}`,
+        `经 filter(hasMinLength(${min})) 后：${JSON.stringify(kept)}`,
+      ].join('\n');
+    }
+
+    document.querySelector('#pipe-run').addEventListener('click', update);
+    update();
+  </script>
+</body>
+</html>

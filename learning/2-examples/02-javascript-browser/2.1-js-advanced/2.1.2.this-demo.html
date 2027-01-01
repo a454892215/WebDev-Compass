@@ -1,14 +1,128 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>this：由调用方式决定的接收者 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.2"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.2.this.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.2 this：由调用方式决定的接收者</h1><p>同一方法通过对象调用正常，传给回调后却读不到状态，原因在哪里？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>const counter = { value: 2, add(n) { return this.value + n; } };
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.2 this：由调用方式决定的接收者 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.2">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.2.this.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.2.this.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.2 this：由调用方式决定的接收者</h1>
+    <p>普通函数的 <code>this</code> 不由定义位置决定，而由调用点决定；箭头函数则没有自己的 <code>this</code>，只捕获定义时外层的词法 <code>this</code>。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：7 种典型调用一次对比</h2>
+      <p class="hint">先预测 <code>method</code>、<code>call</code>、<code>apply</code>、<code>bound</code>、<code>detachedError</code>、<code>constructed</code> 与 <code>arrow</code> 的结果，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="picker-heading">
+      <h2 id="picker-heading">交互体验：按调用方式实时测试 this 指向</h2>
+      <p>点击任意一种调用方式，在当前 ES Module（严格模式）环境中实时执行并查看结果与规则依据：</p>
+      <div class="controls" role="group" aria-label="选择调用方式">
+        <button class="btn-secondary" type="button" data-mode="method">1. counter.add(3)</button>
+        <button class="btn-secondary" type="button" data-mode="detached">2. 剥离裸调 detached(1)</button>
+        <button class="btn-secondary" type="button" data-mode="call">3. detached.call({ value: 10 }, 3)</button>
+        <button class="btn-secondary" type="button" data-mode="new">4. new Reading(7)</button>
+        <button class="btn-secondary" type="button" data-mode="arrow">5. 箭头函数 + call({ value: 99 })</button>
+      </div>
+      <pre id="this-playground" tabindex="0" aria-live="polite">点击上方任一调用方式查看实时执行结果。</pre>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs）</summary>
+      <pre tabindex="0"><code>const counter = { value: 2, add(n) { return this.value + n; } };
 console.log(counter.add(3)); // 5
+
 const detached = counter.add;
 console.log(detached.call({ value: 10 }, 3)); // 13
+
 const bound = detached.bind(counter);
 console.log(bound(4)); // 6
+
 function makeReader() { return () =&gt; this.value; }
 const read = makeReader.call(counter);
-console.log(read.call({ value: 99 })); // 2</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+console.log(read.call({ value: 99 })); // 2</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    const counter = {
+      value: 2,
+      add(n) {
+        return this.value + n;
+      },
+    };
+    const detached = counter.add;
+    function Reading(value) {
+      this.value = value;
+    }
+    function makeReader() {
+      return () => this.value;
+    }
+    const arrowReader = makeReader.call(counter);
+
+    const out = document.querySelector('#this-playground');
+    const buttons = [...document.querySelectorAll('[data-mode]')];
+
+    const runners = {
+      method() {
+        const res = counter.add(3);
+        return `调用代码：counter.add(3)\n实际结果：${res}\n命中规则：规则 4（隐式绑定）— 点号左侧紧邻对象是 counter，this.value === 2。`;
+      },
+      detached() {
+        try {
+          detached(1);
+          return '未报错';
+        } catch (error) {
+          return `调用代码：const detached = counter.add; detached(1)\n实际结果：抛出 ${error.name} (${error.message})\n命中规则：规则 5（独立调用）— ES Module 自动严格模式，this 为 undefined，读 undefined.value 报错。`;
+        }
+      },
+      call() {
+        const res = detached.call({ value: 10 }, 3);
+        return `调用代码：detached.call({ value: 10 }, 3)\n实际结果：${res}\n命中规则：规则 3（显式绑定）— call 强行把 this 指定为 { value: 10 }。`;
+      },
+      new() {
+        const inst = new Reading(7);
+        return `调用代码：new Reading(7)\n实际结果：instance.value === ${inst.value}\n命中规则：规则 2（new 构造调用）— 创建新实例并绑定为 this，优先级高于 bind。`;
+      },
+      arrow() {
+        const res = arrowReader.call({ value: 99 });
+        return `调用代码：const read = makeReader.call(counter); read.call({ value: 99 })\n实际结果：${res}\n命中规则：规则 1（箭头词法捕获）— 箭头函数永久锁死外层 makeReader 时的 this (counter)，call 无法修改。`;
+      },
+    };
+
+    function selectMode(mode) {
+      for (const btn of buttons) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
+      }
+      out.textContent = runners[mode]();
+    }
+
+    for (const btn of buttons) {
+      btn.addEventListener('click', () => selectMode(btn.dataset.mode));
+    }
+    selectMode('method');
+  </script>
+</body>
+</html>

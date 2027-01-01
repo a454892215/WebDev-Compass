@@ -1,3 +1,42 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ResizeObserver：组件尺寸变化与反馈环 · WebDev Compass</title><link rel="stylesheet" href="../2.3-browser-storage/assets/lab.css"><script type="module" src="./assets/apis.mjs"></script></head>
-<body data-lesson="2.4.2"><main><p><a href="../../../1-notes/02-javascript-browser/2.4-web-apis/2.4.2.resize-observer.md">返回原理</a> · <a href="./README.md">示例目录</a></p><h1>ResizeObserver：组件尺寸变化与反馈环</h1><p class="hint">先预测，再操作；实验不上传用户输入。权限类测试明确区分受控模拟与真实系统行为。</p><section><h2>动手实验</h2><label for="width">改变容器宽度</label><input id="width" type="range" min="100" max="280" value="180"><div id="panel" class="measure">被测内容区</div><button id="start">开始测量</button><button id="stop">断开观察</button></section><h2>实际结果</h2><pre id="output" role="status" data-state="idle">等待主动操作。</pre><noscript><p>脚本未启用，请阅读原理与步骤，保留静态内容。</p></noscript></main></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ResizeObserver：组件尺寸变化与反馈环 · WebDev Compass</title>
+    <link rel="stylesheet" href="../2.3-browser-storage/assets/lab.css">
+    <script type="module" src="./assets/apis.mjs"></script>
+  </head>
+  <body data-lesson="2.4.2">
+    <main>
+      <p>
+        <a href="../../../1-notes/02-javascript-browser/2.4-web-apis/2.4.2.resize-observer.md">返回原理</a>
+        ·
+        <a href="./README.md">示例目录</a>
+      </p>
+      <h1>ResizeObserver：组件尺寸变化与反馈环</h1>
+      <p class="hint">
+        被测盒子采用 <code>box-sizing: border-box</code> 且左右各有 <code>2px</code> 边框，因此设定宽度 <code>180px</code> 时 <code>contentRect.width</code> 为 <code>176px</code>。
+      </p>
+      <section>
+        <h2>动手实验</h2>
+        <div class="status-bar">
+          <span id="observer-status" class="observer-status" data-status="idle">状态：未启动</span>
+          <span id="width-value" class="hint">180px（border-box）</span>
+        </div>
+        <label for="width">改变容器宽度</label>
+        <input id="width" type="range" min="100" max="280" value="180">
+        <div id="panel" class="measure">被测内容区</div>
+        <div class="actions">
+          <button id="start" type="button">开始测量</button>
+          <button id="stop" type="button">断开观察</button>
+        </div>
+      </section>
+      <h2>实际结果</h2>
+      <pre id="output" role="status" data-state="idle">等待主动操作。</pre>
+      <noscript>
+        <p>脚本未启用，请阅读原理与步骤，保留静态内容。</p>
+      </noscript>
+    </main>
+  </body>
+</html>

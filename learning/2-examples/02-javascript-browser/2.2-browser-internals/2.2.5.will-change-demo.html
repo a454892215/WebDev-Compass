@@ -1,6 +1,101 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>合成与will-change：提示不是GPU加速开关 · 2.2.5</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body><main><p><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.2-browser-internals/2.2.5.will-change.md">对应原理</a></p><h1>2.2.5 合成与will-change：提示不是GPU加速开关</h1><section><p>提示、transform读数与实际GPU层是不同证据。只对当前目标准备，交互结束后清理提示。</p><div class="track"><div id="card">移动目标</div></div><button id="prepare" type="button">准备will-change</button><button id="run" type="button">移动／复位</button><button id="clear" type="button">立即清理提示</button></section><h2>实际观察结果</h2><pre id="output" aria-live="polite">尚未操作。</pre><p class="hint">先预测再运行；页面结果与DevTools/真实设备证据分别记录。</p></main><script type="module">
-const output=document.querySelector('#output');function show(value){output.textContent=JSON.stringify(value,null,2)}
-const card=document.querySelector('#card');let moved=false,timer;function report(){show({willChange:getComputedStyle(card).willChange,transform:getComputedStyle(card).transform,gpuLayer:'not measured'})}function clear(){clearTimeout(timer);card.style.willChange='auto';report()}document.querySelector('#prepare').onclick=()=>{card.style.willChange='transform';report()};document.querySelector('#run').onclick=()=>{moved=!moved;card.style.transform=moved?'translateX(40px)':'translateX(0px)';clearTimeout(timer);timer=setTimeout(clear,180)};document.querySelector('#clear').onclick=clear;window.addEventListener('pagehide',()=>clearTimeout(timer));report();
-</script></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>合成与 will-change：提示不是 GPU 加速开关 · 2.2.5</title>
+    <link rel="stylesheet" href="./assets/lab.css" />
+  </head>
+  <body>
+    <main>
+      <p>
+        <a href="./README.md">实验目录</a> ·
+        <a href="../../../1-notes/02-javascript-browser/2.2-browser-internals/2.2.5.will-change.md">对应原理</a> ·
+        <a href="../../../3-exercises/02-javascript-browser/2.2-browser-internals/2.2.5.will-change.md">独立练习</a>
+      </p>
+
+      <h1>2.2.5 合成与 will-change：提示不是 GPU 加速开关</h1>
+
+      <section>
+        <p>
+          CSS 声明、计算后的 <code>transform</code> 与真实 GPU 合成层是三层不同证据。
+          仅在预期交互前为当前目标准备提示，交互结束或取消后立即恢复 <code>auto</code>。
+        </p>
+        <p id="state-badge" class="status-badge" data-state="ready" aria-live="polite">
+          当前状态：空闲（will-change: auto）
+        </p>
+        <div class="track">
+          <div id="card">移动目标</div>
+        </div>
+        <button id="prepare" type="button">准备 will-change</button>
+        <button id="run" type="button">移动／复位</button>
+        <button id="clear" type="button">立即清理提示</button>
+      </section>
+
+      <h2>实际观察结果</h2>
+      <pre id="output" aria-live="polite">尚未操作。</pre>
+      <p class="hint">
+        配合 DevTools <strong>Layers</strong> 观察图层创建与释放，并在 <strong>Rendering</strong> 中切换
+        <code>prefers-reduced-motion: reduce</code> 验证无动画时的终态。
+      </p>
+    </main>
+
+    <script type="module">
+      const output = document.querySelector('#output');
+      const card = document.querySelector('#card');
+      const stateBadge = document.querySelector('#state-badge');
+
+      let moved = false;
+      let timer;
+
+      function show(value) {
+        output.textContent = JSON.stringify(value, null, 2);
+      }
+
+      function setBadge(state, text) {
+        stateBadge.dataset.state = state;
+        stateBadge.textContent = text;
+      }
+
+      function report() {
+        const computed = getComputedStyle(card);
+        show({
+          willChange: computed.willChange,
+          transform: computed.transform,
+          gpuLayer: 'not measured',
+        });
+      }
+
+      function clearHint() {
+        clearTimeout(timer);
+        card.style.willChange = 'auto';
+        setBadge(
+          'ready',
+          moved
+            ? '当前状态：位移完成，已清理提示（will-change: auto）'
+            : '当前状态：已复位，提示已清理（will-change: auto）',
+        );
+        report();
+      }
+
+      document.querySelector('#prepare').addEventListener('click', () => {
+        card.style.willChange = 'transform';
+        setBadge('active', '当前状态：已提前提示（will-change: transform），等待位移…');
+        report();
+      });
+
+      document.querySelector('#run').addEventListener('click', () => {
+        moved = !moved;
+        card.style.transform = moved ? 'translateX(40px)' : 'translateX(0px)';
+        setBadge('active', moved ? '当前状态：向右位移过渡中…' : '当前状态：复位过渡中…');
+        clearTimeout(timer);
+        timer = setTimeout(clearHint, 180);
+      });
+
+      document.querySelector('#clear').addEventListener('click', clearHint);
+      window.addEventListener('pagehide', () => clearTimeout(timer));
+
+      report();
+    </script>
+  </body>
+</html>

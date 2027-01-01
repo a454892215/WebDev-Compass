@@ -1,15 +1,130 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>移动端对照：浏览器事件循环、Dart isolate与RN运行环境 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.11"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.11.event-loop-flutter-event-queue.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.11 移动端对照：浏览器事件循环、Dart isolate与RN运行环境</h1><p>有移动开发经验时，哪些异步直觉能复用，哪些不能直接搬到Web？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>// worker.mjs（Worker文件，不在主页面执行）
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.11 移动端对照：浏览器事件循环、Dart isolate 与 RN 运行环境 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.11">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.11.event-loop-flutter-event-queue.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.11.event-loop-flutter-event-queue.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.11 移动端对照：浏览器事件循环、Dart isolate 与 RN 运行环境</h1>
+    <p>本实验启动真实浏览器模块 <strong>Web Worker</strong>（<code>assets/worker.mjs</code>），验证其独立执行环境（无 DOM）、消息克隆隔离与用完即终止（<code>terminate()</code>）。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：真实 Web Worker 计算与克隆隔离</h2>
+      <p class="hint">主线程发送 <code>[1, 2, 3]</code>，Worker 求和后故意把副本第 0 项改成 <code>99</code>。先预测 <code>sourceFirst</code> 与 <code>workerFirst</code>，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="worker-heading">
+      <h2 id="worker-heading">交互体验：发送自定义数组给真实 Web Worker</h2>
+      <div class="controls">
+        <label for="worker-nums">
+          数字列表（逗号分隔）：
+          <input id="worker-nums" type="text" value="10, 20, 30, 40">
+        </label>
+        <button id="worker-send" class="btn-secondary" type="button">发送到 Worker 计算</button>
+      </div>
+      <pre id="worker-out" tabindex="0" aria-live="polite">输入数字并点击按钮，观察 Worker 返回求和结果与主线程数组未被修改的事实。</pre>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs 与 assets/worker.mjs）</summary>
+      <pre tabindex="0"><code>// worker.mjs（独立 Worker 环境）
 self.onmessage = event =&gt; {
-  const total = event.data.reduce((sum, n) =&gt; sum + n, 0);
-  self.postMessage({ total, hasDOM: typeof document !== &quot;undefined&quot; });
+  const input = event.data;
+  const total = input.reduce((sum, n) =&gt; sum + n, 0);
+  input[0] = 99;
+  self.postMessage({
+    total,
+    workerHasDOM: typeof document !== "undefined",
+    workerFirst: input[0],
+  });
 };
 
-// main.mjs（通过HTTP加载；worker.mjs在同目录）
-const worker = new Worker(new URL(&quot;./worker.mjs&quot;, import.meta.url), { type: &quot;module&quot; });
-worker.onmessage = event =&gt; { console.log(event.data); worker.terminate(); };
-worker.postMessage([1, 2, 3]); // {total:6, hasDOM:false}</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+// main.mjs（通过本地 HTTP 加载）
+const source = [1, 2, 3];
+const worker = new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+worker.onmessage = event =&gt; {
+  console.log({ ...event.data, sourceFirst: source[0] });
+  worker.terminate();
+};
+worker.postMessage(source);</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。浏览器实验仅验证 Web Worker 行为。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    const inputEl = document.querySelector('#worker-nums');
+    const outEl = document.querySelector('#worker-out');
+    const btnEl = document.querySelector('#worker-send');
+
+    btnEl.addEventListener('click', () => {
+      if (!globalThis.Worker) {
+        outEl.textContent = '当前环境不支持 Web Worker。';
+        return;
+      }
+      const source = inputEl.value
+        .split(',')
+        .map(s => Number(s.trim()))
+        .filter(n => Number.isFinite(n));
+
+      if (source.length === 0) {
+        outEl.textContent = '请至少输入一个有效数字（例如：10, 20, 30）。';
+        return;
+      }
+
+      btnEl.disabled = true;
+      const worker = new Worker(new URL('./assets/worker.mjs', import.meta.url), {
+        type: 'module',
+      });
+      const timer = setTimeout(() => {
+        worker.terminate();
+        btnEl.disabled = false;
+        outEl.textContent = 'Worker 超时未回传，已自动终止。';
+      }, 4000);
+
+      worker.onmessage = event => {
+        clearTimeout(timer);
+        worker.terminate();
+        btnEl.disabled = false;
+        outEl.textContent = [
+          `主线程发送数组：${JSON.stringify(source)}`,
+          `Worker 返回总和 total：${event.data.total}`,
+          `Worker 中能否访问 document：${event.data.workerHasDOM}`,
+          `Worker 改写副本后 workerFirst：${event.data.workerFirst}`,
+          `主线程原数组 source[0]：${source[0]}（未被改写，证明结构化克隆隔离）`,
+        ].join('\n');
+      };
+
+      worker.onerror = event => {
+        clearTimeout(timer);
+        worker.terminate();
+        btnEl.disabled = false;
+        outEl.textContent = `Worker 报错：${event.message || '未知错误'}`;
+      };
+
+      worker.postMessage(source);
+    });
+  </script>
+</body>
+</html>

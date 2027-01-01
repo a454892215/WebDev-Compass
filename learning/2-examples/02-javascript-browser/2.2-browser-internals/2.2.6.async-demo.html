@@ -1,6 +1,84 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>async与defer：下载并行，执行时机不同 · 2.2.6</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body><main><p><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.2-browser-internals/2.2.6.async.md">对应原理</a></p><h1>2.2.6 async与defer：下载并行，执行时机不同</h1><section><p>服务故意使A下载慢于B；日志由实际外部脚本追加。defer保持文档顺序，async结果取决于到达时机。</p><h2>defer</h2><iframe id="defer" title="defer执行顺序" src="./frames/defer.html"></iframe><h2>async</h2><iframe id="async" title="async执行顺序" src="./frames/async.html"></iframe><button id="run" type="button">读取真实执行日志</button></section><h2>实际观察结果</h2><pre id="output" aria-live="polite">尚未操作。</pre><p class="hint">先预测再运行；页面结果与DevTools/真实设备证据分别记录。</p></main><script type="module">
-const output=document.querySelector('#output');function show(value){output.textContent=JSON.stringify(value,null,2)}
-document.querySelector('#run').onclick=()=>show({defer:document.querySelector('#defer').contentWindow.lessonLog,async:document.querySelector('#async').contentWindow.lessonLog});
-</script></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>async 与 defer：下载并行，执行时机不同 · 2.2.6</title>
+    <link rel="stylesheet" href="./assets/lab.css" />
+  </head>
+  <body>
+    <main>
+      <p>
+        <a href="./README.md">实验目录</a> ·
+        <a href="../../../1-notes/02-javascript-browser/2.2-browser-internals/2.2.6.async.md">对应原理</a> ·
+        <a href="../../../3-exercises/02-javascript-browser/2.2-browser-internals/2.2.6.async.md">独立练习</a>
+      </p>
+
+      <h1>2.2.6 async 与 defer：下载并行，执行时机不同</h1>
+
+      <section>
+        <p>
+          本地服务故意让脚本 <code>A</code> 延迟 160ms、脚本 <code>B</code> 延迟 20ms，日志由真实外部脚本执行时追加。
+          <code>defer</code> 始终保持文档声明顺序（<code>A → B → DCL</code>），而 <code>async</code> 取决于下载完成时机。
+        </p>
+
+        <p id="frame-status" class="status-badge" data-state="active" aria-live="polite">
+          正在加载两个带延迟脚本的 iframe，请等待就绪后再点击读取日志…
+        </p>
+
+        <h2>defer 对照 iframe</h2>
+        <iframe id="defer" title="defer 执行顺序" src="./frames/defer.html"></iframe>
+
+        <h2>async 对照 iframe</h2>
+        <iframe id="async" title="async 执行顺序" src="./frames/async.html"></iframe>
+
+        <button id="run" type="button">读取真实执行日志</button>
+      </section>
+
+      <h2>实际观察结果</h2>
+      <pre id="output" aria-live="polite">尚未操作。</pre>
+      <p class="hint">先预测再运行；结合 DevTools Network 面板核对 A/B 脚本的实际到达时间。</p>
+    </main>
+
+    <script type="module">
+      const output = document.querySelector('#output');
+      const frameStatus = document.querySelector('#frame-status');
+      const frameIds = ['defer', 'async'];
+
+      function show(value) {
+        output.textContent = JSON.stringify(value, null, 2);
+      }
+
+      function updateFrameStatus() {
+        const allReady = frameIds.every((id) => {
+          const frame = document.querySelector(`#${id}`);
+          return (
+            frame.contentDocument &&
+            frame.contentDocument.readyState === 'complete' &&
+            Array.isArray(frame.contentWindow.lessonLog) &&
+            frame.contentWindow.lessonLog.includes('A') &&
+            frame.contentWindow.lessonLog.includes('B')
+          );
+        });
+
+        if (allReady) {
+          frameStatus.dataset.state = 'ready';
+          frameStatus.textContent = '两组延迟脚本 iframe 已执行完成，可以点击“读取真实执行日志”。';
+        }
+      }
+
+      for (const id of frameIds) {
+        document.querySelector(`#${id}`).addEventListener('load', updateFrameStatus);
+      }
+      window.addEventListener('load', updateFrameStatus);
+      updateFrameStatus();
+
+      document.querySelector('#run').addEventListener('click', () => {
+        show({
+          defer: document.querySelector('#defer').contentWindow.lessonLog,
+          async: document.querySelector('#async').contentWindow.lessonLog,
+        });
+      });
+    </script>
+  </body>
+</html>

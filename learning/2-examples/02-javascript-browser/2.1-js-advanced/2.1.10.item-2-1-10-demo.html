@@ -1,18 +1,135 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资源生命周期与垃圾回收：先释放引用和订阅 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.10"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.10.item-2-1-10.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.10 资源生命周期与垃圾回收：先释放引用和订阅</h1><p>移除页面节点后，为什么监听器或定时任务仍可能保存旧状态并继续工作？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>function mount(target, onPing) {
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.10 资源生命周期与垃圾回收：先释放引用和订阅 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.10">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.10.item-2-1-10.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.10.item-2-1-10.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.10 资源生命周期与垃圾回收：先释放引用和订阅</h1>
+    <p>可重复挂载的模块必须在每次 <code>mount()</code> 前先释放上一轮监听器与定时器，并在销毁时通过 <code>AbortController.abort()</code> 与 <code>clearInterval()</code> 彻底停止回调。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：防重复挂载与 dispose 后停止回调</h2>
+      <p class="hint">连续调用两次 <code>mount()</code> 再派发一次 <code>ping</code>，随后 <code>dispose()</code> 再派发一次。先预测结果，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="life-heading">
+      <h2 id="life-heading">交互体验：对比“安全重复挂载”与“漏清理导致监听叠加”</h2>
+      <p>试试连续点 3 次“漏洞挂载”，再点 1 次“派发 ping 事件”，观察 1 次事件为何触发了 3 次回调；再改用“安全挂载”对照：</p>
+      <div class="controls">
+        <button id="life-safe" class="btn-secondary" type="button">安全挂载（先 dispose 再挂）</button>
+        <button id="life-leaky" class="btn-secondary" type="button">漏洞挂载（漏掉 dispose）</button>
+        <button id="life-ping" type="button">派发 1 次 ping 事件</button>
+        <button id="life-dispose" class="btn-secondary" type="button">全部清理 (dispose)</button>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div class="metric-card">
+          <span class="metric-label">当前活跃监听器数量</span>
+          <span id="life-active" class="metric-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">累计收到 ping 回调次数</span>
+          <span id="life-calls" class="metric-value">0</span>
+        </div>
+      </div>
+      <p id="life-log" class="hint" role="status">提示：正常情况下，活跃监听器数量应始终不超过 1。</p>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs）</summary>
+      <pre tabindex="0"><code>function mount(target, onPing) {
   const controller = new AbortController();
   const timer = setInterval(() =&gt; {}, 1000);
-  target.addEventListener(&quot;ping&quot;, onPing, { signal: controller.signal });
+  target.addEventListener("ping", onPing, { signal: controller.signal });
   return () =&gt; { controller.abort(); clearInterval(timer); };
 }
+
 const target = new EventTarget();
 let calls = 0;
 const dispose = mount(target, () =&gt; calls++);
-target.dispatchEvent(new Event(&quot;ping&quot;));
+target.dispatchEvent(new Event("ping"));
 dispose();
-target.dispatchEvent(new Event(&quot;ping&quot;));
-console.log(calls); // 1</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+target.dispatchEvent(new Event("ping"));
+console.log(calls); // 1</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    const target = new EventTarget();
+    const controllers = [];
+    let calls = 0;
+
+    const activeEl = document.querySelector('#life-active');
+    const callsEl = document.querySelector('#life-calls');
+    const logEl = document.querySelector('#life-log');
+
+    function sync(msg) {
+      activeEl.textContent = String(controllers.length);
+      callsEl.textContent = String(calls);
+      logEl.textContent = msg;
+    }
+
+    function disposeAll() {
+      while (controllers.length > 0) {
+        controllers.pop().abort();
+      }
+    }
+
+    function addListener() {
+      const ac = new AbortController();
+      target.addEventListener('ping', () => {
+        calls += 1;
+      }, { signal: ac.signal });
+      controllers.push(ac);
+    }
+
+    document.querySelector('#life-safe').addEventListener('click', () => {
+      disposeAll();
+      addListener();
+      sync('安全挂载完成：已先清理旧监听，当前仅有 1 个活跃监听。');
+    });
+
+    document.querySelector('#life-leaky').addEventListener('click', () => {
+      addListener();
+      sync(`漏洞挂载：未清理旧监听，当前叠加了 ${controllers.length} 个活跃监听！`);
+    });
+
+    document.querySelector('#life-ping').addEventListener('click', () => {
+      const before = calls;
+      target.dispatchEvent(new Event('ping'));
+      const delta = calls - before;
+      sync(`派发 1 次 ping，实际触发了 ${delta} 次回调（累计 ${calls} 次）。`);
+    });
+
+    document.querySelector('#life-dispose').addEventListener('click', () => {
+      disposeAll();
+      sync('已调用 dispose：全部监听已通过 AbortController 撤销，再派发 ping 不会增加计数。');
+    });
+
+    window.addEventListener('pagehide', disposeAll);
+  </script>
+</body>
+</html>

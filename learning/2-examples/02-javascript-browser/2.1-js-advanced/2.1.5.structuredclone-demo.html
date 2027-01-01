@@ -1,13 +1,110 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>浅复制、structuredClone与JSON序列化边界 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.5"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.5.structuredclone.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.5 浅复制、structuredClone与JSON序列化边界</h1><p>复制草稿后修改嵌套内容，为什么原稿也改变？什么时候需要复制，什么时候应该共享？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>const original = { meta: { title: &quot;初稿&quot; }, when: new Date(&quot;2026-01-01&quot;) };
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.5 浅复制、structuredClone 与 JSON 序列化边界 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.5">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.5.structuredclone.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.5.structuredclone.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.5 浅复制、structuredClone 与 JSON 序列化边界</h1>
+    <p>展开语法 <code>{ ...obj }</code> 只拷贝第一层；<code>structuredClone</code> 可深拷贝嵌套对象、<code>Date</code>、<code>Map</code> 与循环引用，但遇到函数会抛 <code>DataCloneError</code>；JSON 则是文本序列化协议，会让 <code>Date</code> 变字符串、丢弃 <code>undefined</code>。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：三种复制边界一次对比</h2>
+      <p class="hint">先预测 <code>originalTitle</code>、<code>deepTitle</code>、<code>datePreserved</code>、<code>jsonDateType</code> 与 <code>functionError</code>，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="clone-heading">
+      <h2 id="clone-heading">交互体验：修改副本嵌套字段，观察原对象是否被连坐</h2>
+      <div class="controls" role="group" aria-label="选择复制方式">
+        <button class="btn-secondary" type="button" data-clone="shallow">测试浅复制 { ...original }</button>
+        <button class="btn-secondary" type="button" data-clone="structured">测试 structuredClone(original)</button>
+        <button class="btn-secondary" type="button" data-clone="json">测试 JSON.parse(JSON.stringify(...))</button>
+      </div>
+      <pre id="clone-out" tabindex="0" aria-live="polite">点击上方任一按钮比较三种复制策略对原稿和字段类型的影响。</pre>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs）</summary>
+      <pre tabindex="0"><code>const original = { meta: { title: "初稿" }, when: new Date("2026-01-01") };
 const shallow = { ...original };
 const deep = structuredClone(original);
-shallow.meta.title = &quot;被浅复制修改&quot;;
-console.log(original.meta.title); // 被浅复制修改
-console.log(deep.meta.title); // 初稿
+
+shallow.meta.title = "被浅复制修改";
+console.log(original.meta.title); // "被浅复制修改"
+console.log(deep.meta.title);     // "初稿"
 console.log(deep.when instanceof Date); // true
-console.log(typeof JSON.parse(JSON.stringify(original)).when); // string</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+console.log(typeof JSON.parse(JSON.stringify(original)).when); // "string"</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    const out = document.querySelector('#clone-out');
+    const btns = [...document.querySelectorAll('[data-clone]')];
+
+    function makeSource() {
+      return {
+        meta: { title: '初稿' },
+        when: new Date('2026-01-01T00:00:00Z'),
+        flags: new Map([['pinned', true]]),
+        note: undefined,
+      };
+    }
+
+    function testClone(kind) {
+      const original = makeSource();
+      let copy;
+      if (kind === 'shallow') {
+        copy = { ...original };
+      } else if (kind === 'structured') {
+        copy = structuredClone(original);
+      } else {
+        copy = JSON.parse(JSON.stringify(original));
+      }
+
+      copy.meta.title = '副本已修改';
+
+      const lines = [
+        `策略：${kind === 'shallow' ? '{ ...original }' : kind === 'structured' ? 'structuredClone(original)' : 'JSON.parse(JSON.stringify(original))'}`,
+        `修改 copy.meta.title = "副本已修改" 之后：`,
+        `- 原对象 original.meta.title：${JSON.stringify(original.meta.title)} ${original.meta.title === '副本已修改' ? '⚠️ 原对象被污染！' : '✅ 原对象保持隔离'}`,
+        `- 副本 copy.when instanceof Date：${copy.when instanceof Date}（typeof: ${typeof copy.when}）`,
+        `- 副本 copy.flags instanceof Map：${copy.flags instanceof Map}`,
+        `- 副本是否保留 undefined 键 note：${Object.hasOwn(copy, 'note')}`,
+      ];
+      out.textContent = lines.join('\n');
+
+      for (const b of btns) {
+        b.setAttribute('aria-pressed', String(b.dataset.clone === kind));
+      }
+    }
+
+    for (const b of btns) {
+      b.addEventListener('click', () => testClone(b.dataset.clone));
+    }
+    testClone('shallow');
+  </script>
+</body>
+</html>

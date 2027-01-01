@@ -1,3 +1,38 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Web Worker：消息、计算与终止 · WebDev Compass</title><link rel="stylesheet" href="../2.3-browser-storage/assets/lab.css"><script type="module" src="./assets/apis.mjs"></script></head>
-<body data-lesson="2.4.8"><main><p><a href="../../../1-notes/02-javascript-browser/2.4-web-apis/2.4.8.web-workers.md">返回原理</a> · <a href="./README.md">示例目录</a></p><h1>Web Worker：消息、计算与终止</h1><p class="hint">先预测，再操作；实验不上传用户输入。权限类测试明确区分受控模拟与真实系统行为。</p><section><h2>动手实验</h2><label for="values">有限数字（逗号分隔）</label><input id="values" value="2,3,4"><button id="compute">在真实Worker计算</button><button id="stop">终止Worker</button><p>小数组只演示消息，不证明性能提升。</p></section><h2>实际结果</h2><pre id="output" role="status" data-state="idle">等待主动操作。</pre><noscript><p>脚本未启用，请阅读原理与步骤，保留静态内容。</p></noscript></main></body></html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Web Worker：消息、计算与终止 · WebDev Compass</title>
+    <link rel="stylesheet" href="../2.3-browser-storage/assets/lab.css">
+    <script type="module" src="./assets/apis.mjs"></script>
+  </head>
+  <body data-lesson="2.4.8">
+    <main>
+      <p>
+        <a href="../../../1-notes/02-javascript-browser/2.4-web-apis/2.4.8.web-workers.md">返回原理</a>
+        ·
+        <a href="./README.md">示例目录</a>
+      </p>
+      <h1>Web Worker：消息、计算与终止</h1>
+      <p class="hint">
+        在独立模块 Worker 中执行求和并通过 <code>requestId</code> 校验消息归属；支持错误隔离与主动 <code>terminate()</code> 终止。
+      </p>
+      <section>
+        <h2>动手实验</h2>
+        <label for="values">有限数字（逗号分隔）</label>
+        <input id="values" value="2,3,4">
+        <div class="actions">
+          <button id="compute" type="button">在真实Worker计算</button>
+          <button id="stop" type="button">终止Worker</button>
+        </div>
+        <p>小数组只演示跨线程消息协议，不代表性能提升证明。</p>
+      </section>
+      <h2>实际结果</h2>
+      <pre id="output" role="status" data-state="idle">等待主动操作。</pre>
+      <noscript>
+        <p>脚本未启用，请阅读原理与步骤，保留静态内容。</p>
+      </noscript>
+    </main>
+  </body>
+</html>

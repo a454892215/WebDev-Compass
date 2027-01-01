@@ -1,14 +1,128 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>执行上下文、调用栈与异常展开 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.3"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.3.item-2-1-3.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.3 执行上下文、调用栈与异常展开</h1><p>一层函数失败时，后面的语句为何不再执行，而外层finally仍运行？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>const trace = [];
-function inner() { trace.push(&quot;inner&quot;); throw new Error(&quot;演示故障&quot;); }
-function outer() {
-  trace.push(&quot;outer:start&quot;);
-  try { inner(); trace.push(&quot;unreachable&quot;); }
-  finally { trace.push(&quot;outer:finally&quot;); }
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.3 执行上下文、调用栈与异常展开 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.3">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.3.item-2-1-3.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.3.item-2-1-3.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.3 执行上下文、调用栈与异常展开</h1>
+    <p>每次函数调用都会压入新的执行上下文；内层抛错后会跳过不可达语句、沿调用栈逐帧展开并执行经过的 <code>finally</code>，直到命中外层 <code>catch</code>。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：异常展开与 finally 顺序</h2>
+      <p class="hint">先预测 <code>trace</code> 数组中 4 个条目的精确顺序，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="stack-heading">
+      <h2 id="stack-heading">交互对照：正常返回 vs 异常展开 vs finally 吞错陷阱</h2>
+      <p>切换三种路径，对比调用栈轨迹与外层 <code>catch</code> 是否收到错误：</p>
+      <div class="controls" role="group" aria-label="选择执行路径">
+        <button class="btn-secondary" type="button" data-path="normal">正常返回路径</button>
+        <button class="btn-secondary" type="button" data-path="throw">抛错 + finally 清理</button>
+        <button class="btn-secondary" type="button" data-path="swallow">反例：finally 里 return 吞错</button>
+      </div>
+      <pre id="stack-out" tabindex="0" aria-live="polite">点击上方按钮对比执行路径。</pre>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs）</summary>
+      <pre tabindex="0"><code>const trace = [];
+function inner() {
+  trace.push("inner");
+  throw new Error("演示故障");
 }
-try { outer(); } catch { trace.push(&quot;caught&quot;); }
-console.log(trace); // outer:start, inner, outer:finally, caught</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+function outer() {
+  trace.push("outer:start");
+  try {
+    inner();
+    trace.push("unreachable");
+  } finally {
+    trace.push("outer:finally");
+  }
+}
+try {
+  outer();
+} catch {
+  trace.push("caught");
+}
+console.log(trace); // ["outer:start", "inner", "outer:finally", "caught"]</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    const out = document.querySelector('#stack-out');
+    const btns = [...document.querySelectorAll('[data-path]')];
+
+    function runPath(mode) {
+      const trace = [];
+      let outcome = '';
+
+      function inner() {
+        trace.push('inner() 入栈');
+        if (mode !== 'normal') {
+          trace.push('inner() 抛出 Error("演示故障")');
+          throw new Error('演示故障');
+        }
+        trace.push('inner() 正常返回');
+        return 'ok';
+      }
+
+      function outer() {
+        trace.push('outer() 入栈');
+        try {
+          inner();
+          trace.push('outer() inner 之后的代码（仅正常路径可达）');
+          return 'normal-done';
+        } finally {
+          trace.push('outer() 执行 finally 清理');
+          if (mode === 'swallow') {
+            trace.push('⚠️ finally 执行 return "masked"（覆盖原异常！）');
+            return 'masked';
+          }
+        }
+      }
+
+      try {
+        const ret = outer();
+        outcome = `未进入 catch，调用方收到返回值：${JSON.stringify(ret)}`;
+      } catch (err) {
+        trace.push(`外层 catch 捕获：${err.message}`);
+        outcome = `外层 catch 成功捕获异常：${err.message}`;
+      }
+
+      out.textContent = `轨迹：\n- ${trace.join('\n- ')}\n\n结论：${outcome}`;
+      for (const b of btns) {
+        b.setAttribute('aria-pressed', String(b.dataset.path === mode));
+      }
+    }
+
+    for (const b of btns) {
+      b.addEventListener('click', () => runPath(b.dataset.path));
+    }
+    runPath('throw');
+  </script>
+</body>
+</html>

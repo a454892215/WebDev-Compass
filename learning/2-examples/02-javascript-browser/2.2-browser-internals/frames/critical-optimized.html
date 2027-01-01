@@ -1,1 +1,23 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>简化关键路径</title><style>body{font:1rem/1.5 system-ui;color:#123;background:#eef;padding:1rem}</style><script src="../assets/ready.js?delay=180" defer></script></head><body><main><h1>可见内容样本</h1><p>内联基础样式与defer脚本。</p></main></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>简化关键路径（优化）</title>
+    <style>
+      body {
+        font: 1rem/1.5 system-ui, sans-serif;
+        color: #123;
+        background: #eef;
+        padding: 1rem;
+      }
+    </style>
+    <script src="../assets/ready.js?delay=180" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>可见内容样本</h1>
+      <p>内联关键样式并给脚本添加 defer，解除对 HTML 解析与首次渲染的阻塞。</p>
+    </main>
+  </body>
+</html>

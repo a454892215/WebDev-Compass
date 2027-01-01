@@ -1,15 +1,126 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>事件循环：任务、微任务与渲染机会 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.4"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.4.event-loop.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.4 事件循环：任务、微任务与渲染机会</h1><p>为什么Promise回调通常先于零延迟timer执行，而长同步代码仍会阻塞点击？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>const order = [];
-order.push(&quot;sync:start&quot;);
-setTimeout(() =&gt; { order.push(&quot;timer&quot;); console.log(order); }, 0);
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.4 事件循环：任务、微任务与渲染机会 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.4">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.4.event-loop.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.4.event-loop.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.4 事件循环：任务、微任务与渲染机会</h1>
+    <p>主线程遵循 <strong>当前同步调用栈 → 清空全部微任务（含嵌套微任务） → 渲染机会 → 下一个任务</strong> 的调度节奏。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：同步、微任务、嵌套微任务与定时器顺序</h2>
+      <p class="hint">先在纸上写出 <code>order</code> 的 6 项顺序，再点击运行核对。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+      <ol class="step-list">
+        <li><code>sync:start → sync:end</code>：当前调用栈同步跑完，同时把 <code>promise</code> 和 <code>microtask</code> 排入微任务队列，把 <code>timer</code> 排入任务队列。</li>
+        <li><code>promise → microtask → nested</code>：微任务检查点按先进先出排空；<code>promise</code> 新排入的 <code>nested</code> 也在同一检查点跑完。</li>
+        <li><code>timer</code>：微任务队列彻底清空后，下一轮任务才执行 <code>setTimeout</code> 回调。</li>
+      </ol>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="yield-heading">
+      <h2 id="yield-heading">交互体验：同步长任务阻塞 vs 分片让出（yieldToMain）</h2>
+      <p>点击“测试点击计数”按钮，同时分别启动下面两种 300ms 计算，亲手感受“长任务卡住按钮”与“每片让出主线程保持可点”的差别：</p>
+      <div class="controls">
+        <button id="loop-ping" type="button">测试点击计数：<span id="loop-clicks">0</span></button>
+        <button id="loop-sync" class="btn-secondary" type="button">运行 300ms 同步长循环（阻塞）</button>
+        <button id="loop-chunk" class="btn-secondary" type="button">运行 300ms 分片让出（每 25ms 让出）</button>
+      </div>
+      <p id="loop-status" class="hint" role="status">提示：点完右侧任一任务按钮后，立刻连续狂点左侧“测试点击计数”。</p>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs）</summary>
+      <pre tabindex="0"><code>const order = [];
+order.push("sync:start");
+setTimeout(() =&gt; { order.push("timer"); console.log(order); }, 0);
 Promise.resolve().then(() =&gt; {
-  order.push(&quot;promise&quot;);
-  Promise.resolve().then(() =&gt; order.push(&quot;nested&quot;));
+  order.push("promise");
+  Promise.resolve().then(() =&gt; order.push("nested"));
 });
-queueMicrotask(() =&gt; order.push(&quot;microtask&quot;));
-order.push(&quot;sync:end&quot;);
-// 本例：sync:start, sync:end, promise, microtask, nested, timer</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+queueMicrotask(() =&gt; order.push("microtask"));
+order.push("sync:end");
+// ["sync:start", "sync:end", "promise", "microtask", "nested", "timer"]</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    let clicks = 0;
+    const clicksEl = document.querySelector('#loop-clicks');
+    const statusEl = document.querySelector('#loop-status');
+
+    document.querySelector('#loop-ping').addEventListener('click', () => {
+      clicks += 1;
+      clicksEl.textContent = String(clicks);
+    });
+
+    function busyWait(ms) {
+      const end = performance.now() + ms;
+      while (performance.now() < end) {
+        // 仅用于教学演示主线程同步占用
+      }
+    }
+
+    async function yieldToMain() {
+      if ('scheduler' in globalThis && typeof globalThis.scheduler.yield === 'function') {
+        await globalThis.scheduler.yield();
+        return;
+      }
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+
+    document.querySelector('#loop-sync').addEventListener('click', () => {
+      statusEl.textContent = '同步长循环执行中（约 300ms）...';
+      const start = performance.now();
+      busyWait(300);
+      const elapsed = Math.round(performance.now() - start);
+      statusEl.textContent = `同步长循环结束（耗时 ${elapsed}ms）。执行期间点击计数被完全堵住，直到结束才补刷。`;
+    });
+
+    document.querySelector('#loop-chunk').addEventListener('click', async () => {
+      const btn = document.querySelector('#loop-chunk');
+      btn.disabled = true;
+      const start = performance.now();
+      let chunks = 0;
+      try {
+        while (chunks < 12) {
+          busyWait(25);
+          chunks += 1;
+          statusEl.textContent = `分片执行中：已完成 ${chunks}/12 片（每片约 25ms，点击按钮仍可响应）`;
+          await yieldToMain();
+        }
+        const elapsed = Math.round(performance.now() - start);
+        const mode = 'scheduler' in globalThis && typeof globalThis.scheduler.yield === 'function'
+          ? 'scheduler.yield()'
+          : 'setTimeout(..., 0) 回退';
+        statusEl.textContent = `分片任务完成（12 片，总耗时 ${elapsed}ms，让出机制：${mode}）。执行期间页面保持可交互。`;
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

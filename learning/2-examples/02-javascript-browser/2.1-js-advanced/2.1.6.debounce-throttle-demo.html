@@ -1,7 +1,65 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>防抖与节流：频繁事件的调度与取消 · 阶段2实验</title><link rel="stylesheet" href="./assets/lab.css"></head>
-<body data-lesson="2.1.6"><a class="skip" href="#main">跳到主要内容</a><header><a href="./README.md">实验目录</a> · <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.6.debounce-throttle.md">对应笔记</a></header>
-<main id="main" tabindex="-1"><h1>2.1.6 防抖与节流：频繁事件的调度与取消</h1><p>搜索框每个字符都请求，滚动事件每次都计算，怎样分别控制触发频率？</p><p class="hint">先预测，再运行。结果来自当前浏览器；不代表其他平台实测。</p><button id="run" type="button">运行实验</button><p id="status" role="status">尚未运行。</p><pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre><details><summary>本点最小代码（完整实验实现见源码）</summary><pre tabindex="0"><code>function debounce(fn, wait) {
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2.1.6 防抖与节流：频繁事件的调度与取消 · 阶段 2 实验</title>
+  <link rel="stylesheet" href="./assets/lab.css">
+</head>
+<body data-lesson="2.1.6">
+  <a class="skip" href="#main">跳到主要内容</a>
+
+  <header>
+    <a href="./README.md">实验目录</a>
+    <a href="../../../1-notes/02-javascript-browser/2.1-js-advanced/2.1.6.debounce-throttle.md">对应笔记</a>
+    <a href="../../../3-exercises/02-javascript-browser/2.1-js-advanced/2.1.6.debounce-throttle.md">独立练习</a>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <h1>2.1.6 防抖与节流：频繁事件的调度与取消</h1>
+    <p>连续快速触发事件时，<strong>Trailing 防抖</strong>等待停手后只执行最后一次，<strong>Leading 节流</strong>在窗口开始立即执行一次并忽略冷却期内的后续调用；两者都应提供 <code>.cancel()</code> 以便在卸载时清理定时器。</p>
+
+    <section class="panel" aria-labelledby="std-heading">
+      <h2 id="std-heading">标准实验：模拟突发输入与 cancel 取消</h2>
+      <p class="hint">对突发输入 <code>["v", "vu", "vue"]</code>（随后 120ms 再输入 <code>"later"</code>），先预测 <code>debounced</code>、<code>throttled</code> 与 <code>cancelledCalls</code>，再点击运行。</p>
+      <div class="controls">
+        <button id="run" type="button">运行实验</button>
+      </div>
+      <p id="status" role="status">尚未运行。</p>
+      <pre id="output" tabindex="0" role="region" aria-label="实验输出"><code>运行后在此显示真实结果。</code></pre>
+    </section>
+
+    <section class="panel panel-interactive" aria-labelledby="live-heading">
+      <h2 id="live-heading">交互体验：实时打字对比防抖（400ms）与节流（400ms）</h2>
+      <p>在下方输入框中连续快速打字（例如连续敲入 <code>vue-nuxt</code>），观察三栏触发次数与最终值的区别：</p>
+      <div class="controls">
+        <label for="live-input">
+          搜索输入：
+          <input id="live-input" type="text" placeholder="连续输入几个字符试试...">
+        </label>
+        <button id="live-cancel" class="btn-secondary" type="button">取消待执行防抖 (.cancel)</button>
+        <button id="live-clear" class="btn-secondary" type="button">清空记录</button>
+      </div>
+      <div class="metrics" aria-live="polite">
+        <div class="metric-card">
+          <span class="metric-label">原始 input 事件次数</span>
+          <span id="raw-count" class="metric-value">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Trailing 防抖（停手 400ms 后）</span>
+          <span id="deb-value" class="metric-value">尚未触发</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">Leading 节流（每 400ms 窗口首值）</span>
+          <span id="thr-value" class="metric-value">尚未触发</span>
+        </div>
+      </div>
+      <p id="live-note" class="hint" role="status">提示：连续打字后在 400ms 内立刻点“取消待执行防抖”，可以看到 Trailing 防抖不再触发。</p>
+    </section>
+
+    <details>
+      <summary>查看本点最小代码（完整实验见 assets/experiments.mjs）</summary>
+      <pre tabindex="0"><code>function debounce(fn, wait) {
   let timer;
   function wrapped(...args) {
     clearTimeout(timer);
@@ -11,7 +69,72 @@
   return wrapped;
 }
 const search = debounce(value =&gt; console.log(value), 150);
-search(&quot;v&quot;); search(&quot;vu&quot;); search(&quot;vue&quot;); // 最终只输出vue
-// 离开当前功能时：search.cancel();</code></pre></details><noscript><p>脚本已禁用，仍可阅读说明；交互实验需要JavaScript。</p></noscript></main>
-<footer>教学实验，无外网请求、无真实凭据。连续运行会清理本次创建的资源。</footer>
-<script type="module" src="./assets/lab.mjs"></script></body></html>
+search("v"); search("vu"); search("vue"); // 停手后只输出 "vue"
+// 离开组件或页面时：search.cancel();</code></pre>
+    </details>
+
+    <noscript>
+      <p>脚本已禁用，仍可阅读说明与代码；交互实验需要启用 JavaScript。</p>
+    </noscript>
+  </main>
+
+  <footer>教学实验，零第三方依赖、无外网请求。</footer>
+
+  <script type="module" src="./assets/lab.mjs"></script>
+  <script type="module">
+    import { debounce, leadingThrottle } from './assets/experiments.mjs';
+
+    const inputEl = document.querySelector('#live-input');
+    const rawCountEl = document.querySelector('#raw-count');
+    const debValueEl = document.querySelector('#deb-value');
+    const thrValueEl = document.querySelector('#thr-value');
+    const noteEl = document.querySelector('#live-note');
+
+    let rawCount = 0;
+    let debCount = 0;
+    let thrCount = 0;
+
+    // 注意：包装器在装配时只创建一次，切勿放进 input 监听函数内部
+    const onDebounced = debounce(value => {
+      debCount += 1;
+      debValueEl.textContent = `第 ${debCount} 次：${JSON.stringify(value)}`;
+    }, 400);
+
+    const onThrottled = leadingThrottle(value => {
+      thrCount += 1;
+      thrValueEl.textContent = `第 ${thrCount} 次：${JSON.stringify(value)}`;
+    }, 400);
+
+    inputEl.addEventListener('input', event => {
+      const value = event.target.value;
+      rawCount += 1;
+      rawCountEl.textContent = `${rawCount}（最新：${JSON.stringify(value)}）`;
+      onDebounced(value);
+      onThrottled(value);
+    });
+
+    document.querySelector('#live-cancel').addEventListener('click', () => {
+      onDebounced.cancel();
+      noteEl.textContent = '已调用 onDebounced.cancel()：当前等待中的防抖定时器已取消。';
+    });
+
+    document.querySelector('#live-clear').addEventListener('click', () => {
+      onDebounced.cancel();
+      onThrottled.cancel();
+      inputEl.value = '';
+      rawCount = 0;
+      debCount = 0;
+      thrCount = 0;
+      rawCountEl.textContent = '0';
+      debValueEl.textContent = '尚未触发';
+      thrValueEl.textContent = '尚未触发';
+      noteEl.textContent = '记录已清空，可重新输入体验。';
+    });
+
+    window.addEventListener('pagehide', () => {
+      onDebounced.cancel();
+      onThrottled.cancel();
+    });
+  </script>
+</body>
+</html>
