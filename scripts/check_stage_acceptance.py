@@ -28,7 +28,7 @@ def fingerprint(root,stage):
     for folder in folders:
         for p in folder.rglob('*'):
             if not p.is_file() or any(x in SKIP for x in p.relative_to(root).parts):continue
-            if p.is_symlink():continue
+            if p.is_symlink() or p.name == '.DS_Store':continue
             files.add(p)
     digest=hashlib.sha256()
     for p in sorted(files):
