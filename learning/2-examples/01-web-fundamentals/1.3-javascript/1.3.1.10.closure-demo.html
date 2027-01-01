@@ -38,13 +38,22 @@
           tabindex="0"
           role="region"
           aria-labelledby="code-title"
-        ><code>function createCounter() {
+        ><code>// 1. 每次调用 createCounter() 都会创建独立的闭包环境
+function createCounter() {
   let count = 0;
   return () =&gt; ++count;
 }
 const a = createCounter();
 const b = createCounter();
-console.log(a(), a(), b()); // 1 2 1</code></pre>
+log(&#x27;A第一次&#x27;, a()); // 1
+log(&#x27;A第二次&#x27;, a()); // 2
+log(&#x27;B第一次&#x27;, b()); // 1（与 a 互不干扰）
+
+// 2. 闭包捕获的是变量的“实时绑定”，而不是定义时的快照值
+let shared = 1;
+const read = () =&gt; shared;
+shared = 3;
+log(&#x27;读取当前绑定&#x27;, read()); // 3</code></pre>
       </section>
       <p>
         <a

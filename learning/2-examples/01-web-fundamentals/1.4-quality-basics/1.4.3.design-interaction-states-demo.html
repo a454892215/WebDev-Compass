@@ -7,26 +7,33 @@
     <link rel="stylesheet" href="./assets/quality.css" />
   </head>
   <body data-lesson="1.4.3">
-    <header><a href="./README.md">基础质量示例目录</a></header>
-    <main>
+    <a class="skip" href="#main">跳到主要内容</a>
+    <header>
+      <a href="./README.md">基础质量示例目录</a> ·
+      <a
+        href="../../../1-notes/01-web-fundamentals/1.4-quality-basics/1.4.3.design-interaction-states.md"
+        >对应笔记 1.4.3</a
+      >
+    </header>
+    <main id="main" tabindex="-1">
       <h1>设计稿之外的交互状态</h1>
       <p>
-        这是人工切换的状态实验，不是实时 API
-        请求。每种状态都应说明内容和可执行动作。
+        这是受控的状态机演示，不是实时后端请求。切到错误后点击“重试示例”，会先经历约
+        200ms 的加载态（<code>aria-busy="true"</code>），再进入成功态。
       </p>
       <label for="state">选择组件状态</label>
       <select id="state">
-        <option value="idle">初始</option>
-        <option value="loading">加载</option>
-        <option value="success">成功</option>
-        <option value="empty">空结果</option>
-        <option value="error">错误</option>
+        <option value="idle">初始（idle）</option>
+        <option value="loading">加载（loading）</option>
+        <option value="success">成功（success）</option>
+        <option value="empty">空结果（empty）</option>
+        <option value="error">错误（error）</option>
       </select>
       <label class="check"
         ><input
           id="long-copy"
           type="checkbox"
-        />使用长标题与真实说明检查布局</label
+        />使用长标题与真实说明检查排版</label
       >
       <section
         id="state-panel"
@@ -35,7 +42,9 @@
         data-state="idle"
       >
         <h2 id="panel-title">学习项目</h2>
-        <p id="message" role="status">尚未查询，请选择一个状态。</p>
+        <p id="message" class="status" role="status">
+          尚未查询，请选择一个状态。
+        </p>
         <article id="project" hidden>
           <h3 id="project-title">HTML 入门</h3>
           <p>学习内容包括语义、输入与原生交互。完成后仍需运行自己的练习。</p>
@@ -44,34 +53,66 @@
         <button type="button" id="retry" hidden>重试示例</button>
       </section>
       <p class="hint">
-        错误使用可见文字，不只靠颜色；状态更新不强行抢走当前焦点。
+        错误通过可见文字表达，不只靠颜色；状态变化时保持当前焦点，不强行抢焦。
       </p>
     </main>
+    <footer>WebDev Compass · 用真实长文本和异常状态验收页面，而不只验收成功态。</footer>
     <script>
       const state = document.querySelector("#state");
       const panel = document.querySelector("#state-panel");
+      const message = document.querySelector("#message");
+      const project = document.querySelector("#project");
+      const retryButton = document.querySelector("#retry");
+      const loadButton = document.querySelector("#load");
+      let retryTimer = null;
+
       const messages = {
         idle: "尚未查询，请选择一个状态。",
-        loading: "正在加载，请稍候。",
+        loading: "正在加载，请稍候（aria-busy=true）。",
         success: "已找到 1 个学习项目。",
-        empty: "查询完成，没有匹配项目。可调整条件。",
-        error: "暂时无法取得项目，请重试。",
+        empty: "查询完成，没有匹配项目。可调整筛选条件。",
+        error: "暂时无法取得项目，请点击重试恢复。",
       };
+
+      function cancelPendingRetry() {
+        if (retryTimer !== null) {
+          clearTimeout(retryTimer);
+          retryTimer = null;
+        }
+      }
+
       function render() {
         const value = state.value;
         panel.dataset.state = value;
         panel.setAttribute("aria-busy", String(value === "loading"));
-        document.querySelector("#message").textContent = messages[value];
-        document.querySelector("#project").hidden = value !== "success";
-        document.querySelector("#retry").hidden = value !== "error";
-        document.querySelector("#load").disabled = value === "loading";
+        message.textContent = messages[value];
+        project.hidden = value !== "success";
+        retryButton.hidden = value !== "error";
+        loadButton.disabled = value === "loading";
       }
-      state.addEventListener("change", render);
-      for (const id of ["load", "retry"])
-        document.querySelector("#" + id).addEventListener("click", () => {
+
+      state.addEventListener("change", () => {
+        cancelPendingRetry();
+        render();
+      });
+
+      loadButton.addEventListener("click", () => {
+        cancelPendingRetry();
+        state.value = "success";
+        render();
+      });
+
+      retryButton.addEventListener("click", () => {
+        cancelPendingRetry();
+        state.value = "loading";
+        render();
+        retryTimer = setTimeout(() => {
+          retryTimer = null;
           state.value = "success";
           render();
-        });
+        }, 200);
+      });
+
       document
         .querySelector("#long-copy")
         .addEventListener("change", (event) => {

@@ -43,12 +43,24 @@
           tabindex="0"
           role="region"
           aria-labelledby="code-title"
-        ><code>// math.mjs
-export const double = value =&gt; value * 2;
+        ><code>// assets/math.mjs（被导入的 ES Module）
+export const double = (value) =&gt; value * 2;
+export let counter = 0;
+export const increment = () =&gt; ++counter;
 export default &#x27;本地数学模块&#x27;;
-// main.mjs（模块顶层）
-import label, { double } from &#x27;./math.mjs&#x27;;
-console.log(label, double(4));</code></pre>
+
+// 日常写法：静态 import（必须位于模块顶层，解析阶段加载）
+// import label, { double, counter, increment } from &#x27;./math.mjs&#x27;;
+
+// 本页点击按钮时实际执行：动态 import()（按需加载，返回 Promise）
+const { default: label, double, increment } = await import(&#x27;./math.mjs&#x27;);
+log(&#x27;默认导出&#x27;, label);
+log(&#x27;命名函数&#x27;, double(4));
+
+// 同一模块 URL 会复用模块实例；通过模块命名空间对象可观察到实时绑定
+const module = await import(&#x27;./math.mjs&#x27;);
+increment();
+log(&#x27;实时绑定&#x27;, module.counter); // 随每次点击递增</code></pre>
       </section>
       <p>
         <a

@@ -70,3 +70,26 @@ python3 scripts/check_stage_acceptance.py --stage 0 --stage 1
 阶段正式记录：[阶段0](../stages/stage-0-acceptance.json)、[阶段1](../stages/stage-1-acceptance.json)。来源指纹过期时先复核变更与必要验证，再刷新，不允许只改指纹消除报错。下一正文阶段为阶段2；独立Nuxt仓库仍在各自项目开发，本轮未修改。
 
 本轮先读Modern Web Guidance [HTML](https://developer.chrome.com/docs/modern-web-guidance/guides/html/html)、[Forms](https://developer.chrome.com/docs/modern-web-guidance/guides/forms/forms)、[CSS布局](https://developer.chrome.com/docs/modern-web-guidance/guides/css/css-layout)等匹配正文，其他官方来源和无法匹配的主题见各组报告；不把指南的新能力视为所有浏览器必需支持。
+
+## 2026-11-26：阶段 0 与阶段 1 四部分教学清晰度全面重构复核
+
+本轮按 R01–R09 全面分析并重构阶段 0（19 点）与阶段 1（106 点，共 125 个知识点）的全部四部分资料（理论、示例、独立练习、综合实践）：
+
+- **阶段 0 关键修复与提升**：
+  - 对齐 `docs/stages/stage-0.json`、小节 README 与正文的示例映射（`0.1.1` → `0.1.1.request-response-demo.html`、`0.1.2` → `0.2.3.devtools-demo.html`、`0.1.5`/`0.3.9` → `0.3.7.rest-api-demo/README.md`、`0.2.5` → `0.2.1.package-demo/README.md`、`0.3.2` → `0.3.2.http-methods-demo.html`）。
+  - 修复多项事实与示例 Bug：`0.2.3` `Preserve log` 误述与性能阶段编号（改为阶段 9）、`0.2.5` 过时 `Flipper` 引用与不当的仓库内建分支指令、`0.2.1` 误导 `pnpm install` 冲突锁文件、`0.1.3` 错位表格与残留`（待补充）`、`0.1.1`/`0.2.3`/`0.2.5`/`0.3.4` 误用 Live Server 导致 `/stage0-api` 失败、`0.1.4` 演示补齐预检 `OPTIONS` 与源方向提示、`0.2.3` `#log-area` 换行与覆盖样式示例、`0.3.4` 删除 Cookie 硬编码 `demo_pref` Bug 及练习/综合同步至 `f74e953`、`0.3.7` `reload()` 覆盖 `201/204` 输出 Bug、`0.3.8` 补齐 `readyState` 与主动断开 `1000` 按钮、`0.3.9` 补齐 4 层失败表与 `axios`/`AbortController` 示例。
+  - 将 19 份独立练习与 `4-practice/00-environment/tasks.md` 彻底去重分工，补齐可复现排错步骤与有效参考要点，清理审计免责套话。
+- **阶段 1 关键修复与提升**：
+  - **1.1 HTML（19 点）与 1.4 基础质量（4 点）**：统一 8 节渐进结构、抽取 11 处重复 112 行内联 CSS 至 `assets/forms-and-native.css`、删除 `2-examples/1.4-quality-basics/README.md` 错位复核段；修复 `1.1.2.5` 同步自清除校验片段、`1.1.2.4` 多值 checkbox 演示、`1.1.1.7` 窄屏真实局部滚动、`1.1.3.1` 真实 CSS 渲染宽度读数、`1.1.3.3` slot 回退卡片、`1.1.3.4` 拆分 `<progress>` 与 `<meter>`、`1.4.2` 重复弹窗与 `1.4.3` 重试加载态过渡。
+  - **1.2 CSS（41 点）**：全面从 70 行模板卡片重构为 110–145 行带图示/对比表/真实 Flutter & RN 对照的渐进教案；修复 `1.2.2.8` 演示补齐真实外边距折叠区块、`1.2.4.1`/`1.2.4.2` 实时媒体查询与视口读数；全部 41 份练习清除 JS 驼峰属性名（改为 CSS kebab-case）并补齐故障代码与参考实现。
+  - **1.3 JavaScript（42 点）**：修复 `1.3-javascript/README.md` 第 43 行未转义 `||=` 导致的破损表格；42 篇教案补齐状态机/调用栈/事件流/盒尺寸/Fetch 5 失败模式表及 Dart/Kotlin/Flutter 专题深度对照；同步 `1.3.1.10`/`1.3.2.2`/`1.3.3.6` 演示代码说明；42 份练习全部补入可运行起始/故障代码与参考答案。
+  - **阶段 1 综合实践**：格式化 `learning/4-practice/01-web-fundamentals/index.html` 与 `styles.css`（由 3 行压缩展开为可读注释样式），修正 `tasks.md` 中 `1.1.2.1`/`1.1.2.2`/`1.1.3.1`/`1.1.3.4` 与 `1.4.1`–`1.4.4` 的错配验收项，并清理 1.3 节 42 处重复灌水勾选句。
+- **验证与未测边界**：全仓 `check_learning_delivery.py` 590/590（0 错）、`check_learning_resources.py` 194 页 / 786 本地引用（0 错）、`scripts/tests` 45 项回归全过、阶段 0–3 共 3,583 条站内 Markdown 链接 0 错、所有已改 HTML/JS 脚本语法与现有 QA 选择器契约静态核对通过。本轮在沙箱内未重跑无头 Chrome 的 Playwright 脚本（`verify.mjs`、`check_html_examples.mjs`、`check_stage1_examples.mjs`）；2026-11-24 的浏览器 JSON 仅作为改动前基线，修改过的交互 HTML 页面需在本地 Chrome 环境按上述命令复跑确认，不冒充本轮已重跑浏览器。
+
+## 2027-01-01 分阶段补交复核
+
+本次检查阶段 0 的 19 个知识点与阶段 1 的 106 个知识点，按 R01–R09 复核四部分衔接、已改示例、易错结论和验收依据。沿用原有未变部分的审查记录。阶段 0 使用阶段 1 的资源目录，纳入阶段 1 的改动后再次核对两个阶段。
+
+- 阶段 0 在独立目录验证 Node 依赖安装、缺失与恢复、锁文件错误、Prettier 格式化、Git 选择暂存和快进合并。改用独立临时目录，避免覆盖其他练习。后台 Chrome 验证请求与响应、文档切换、跨源读取、URL、开发者工具示例、存储、用户接口增删改查和 WebSocket 双页面通信与重连。
+- 阶段 1 在 1440 和 390 像素视口运行 Chrome，完成 HTML 示例 38 项、其余示例 174 项、综合实践 6 项。复核粘性定位、无变换时的计算样式、布尔转换、暂时性死区、字符串截断和实际资源字段。动态界面和任务要求以本轮实际源码为准。
+- 结构检查覆盖全库链接、四部分清单和 HTML 资源。本次未测真实移动设备、编辑器插件界面、屏幕阅读器及公网协议协商。历史浏览器报告仍保留原日期，不用本次结果推断学习者已掌握。

@@ -4,174 +4,92 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>template、Shadow DOM 与 slot · WebDev Compass</title>
-
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: #f4f7fa;
-        color: #17283b;
-        font:
-          1rem/1.65 system-ui,
-          sans-serif;
-      }
-      main {
-        max-width: 54rem;
-        margin: auto;
-        padding: 1.5rem;
-      }
-      h1 {
-        font-size: clamp(1.5rem, 5vw, 2rem);
-      }
-      section,
-      fieldset,
-      article {
-        background: white;
-        border: 1px solid #bbcbd7;
-        border-radius: 0.65rem;
-        padding: 1rem;
-        margin: 1rem 0;
-        min-width: 0;
-      }
-      label {
-        display: block;
-        margin: 0.6rem 0 0.2rem;
-      }
-      input:not([type="checkbox"]):not([type="radio"]),
-      textarea,
-      select,
-      button {
-        font: inherit;
-        max-width: 100%;
-        padding: 0.5rem;
-        border: 1px solid #6f8191;
-        border-radius: 0.3rem;
-      }
-      textarea {
-        width: 100%;
-        resize: vertical;
-      }
-      button {
-        background: #135776;
-        color: white;
-        cursor: pointer;
-        margin: 0.3rem 0.3rem 0.3rem 0;
-      }
-      input[type="checkbox"],
-      input[type="radio"] {
-        inline-size: 1.1rem;
-        block-size: 1.1rem;
-      }
-      label:has(input[type="checkbox"]),
-      label:has(input[type="radio"]) {
-        display: flex;
-        gap: 0.5rem;
-        align-items: center;
-      }
-      pre {
-        white-space: pre-wrap;
-        overflow-wrap: anywhere;
-        padding: 1rem;
-        background: #e8eff5;
-        border-radius: 0.4rem;
-      }
-      a {
-        color: #075f83;
-      }
-      code {
-        overflow-wrap: anywhere;
-      }
-      :focus-visible {
-        outline: 3px solid #9c4600;
-        outline-offset: 3px;
-      }
-      .hint {
-        color: #46596a;
-      }
-      .error {
-        color: #a02020;
-        min-height: 1.7em;
-      }
-      svg,
-      canvas {
-        display: block;
-        max-width: 100%;
-        height: auto;
-      }
-      dialog {
-        max-width: min(32rem, 90vw);
-        border: 1px solid #6f8191;
-        border-radius: 0.6rem;
-      }
-      dialog:modal {
-        overscroll-behavior: contain;
-      }
-      dialog::backdrop {
-        background: #10283a99;
-        overflow: hidden;
-        overscroll-behavior: contain;
-      }
-      [hidden] {
-        display: none !important;
-      }
-    </style>
+    <link rel="stylesheet" href="./assets/forms-and-native.css" />
   </head>
   <body>
-    <main>
-      <p>
-        <a
-          href="../../../1-notes/01-web-fundamentals/1.1-html/1.1.3.3.template.md"
-          >返回对应笔记</a
-        >
-      </p>
+    <a class="skip" href="#main">跳到主要内容</a>
+    <header>
+      <a href="./README.md">HTML 示例目录</a> ·
+      <a href="../../../1-notes/01-web-fundamentals/1.1-html/1.1.3.3.template.md"
+        >对应笔记 1.1.3.3</a
+      >
+    </header>
+    <main id="main" tabindex="-1">
       <h1>template、Shadow DOM 与 slot</h1>
       <p>
-        模板内容先不渲染；克隆后插入。slot 只有放在 Shadow DOM
-        中才承担内容分发作用。
+        <code>&lt;template&gt;</code> 内的节点不会直接渲染，克隆后才生效；<code>&lt;slot&gt;</code>
+        放在 Shadow DOM 中接收宿主的 light DOM，没有传值时自动展示后备内容。
       </p>
-      <template id="card-template"
-        ><article>
-          <h2><slot name="title">默认标题</slot></h2>
-          <div><slot>默认内容</slot></div>
-        </article></template
-      >
-      <learning-card
-        ><span slot="title">HTML 原生组件</span>
-        <p>这段正文来自宿主的 light DOM。</p></learning-card
-      >
+      <template id="card-template">
+        <style>
+          article {
+            background: white;
+            border: 1px solid #bbcbd7;
+            border-radius: 0.65rem;
+            padding: 1rem;
+            margin: 1rem 0;
+          }
+          h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            color: #135776;
+          }
+        </style>
+        <article>
+          <h2><slot name="title">默认标题（未传入 title 插槽时显示）</slot></h2>
+          <div><slot>默认内容（未传入任何默认插槽内容时显示）</slot></div>
+        </article>
+      </template>
+
       <section>
-        <h2>普通模板克隆</h2>
+        <h2>1. Shadow DOM 插槽分发与后备内容对比</h2>
+        <learning-card>
+          <span slot="title">HTML 原生组件</span>
+          <p>这段正文来自宿主的 light DOM，被分发到默认插槽。</p>
+        </learning-card>
+        <p class="hint">
+          下方卡片复用同一套模板（<code>#card-template</code>），但不传入任何子节点，用于观察
+          <code>&lt;slot&gt;</code> 后备内容：
+        </p>
+        <learning-card-fallback></learning-card-fallback>
+      </section>
+
+      <section>
+        <h2>2. 普通模板克隆（cloneNode(true)）</h2>
         <template id="row-template"><p class="row">新克隆的一行</p></template>
         <div id="rows"></div>
         <button type="button" id="add">克隆并添加一行</button>
-        <p id="count" aria-live="polite">已添加 0 行。</p>
+        <p id="count" class="status" aria-live="polite">已添加 0 行。</p>
       </section>
       <p id="support" class="hint"></p>
     </main>
+    <footer>WebDev Compass · Shadow DOM 封装结构与样式边界，但不是安全沙箱。</footer>
     <script>
       const cardTemplate = document.querySelector("#card-template");
       if (
         "customElements" in window &&
         "attachShadow" in HTMLElement.prototype
       ) {
+        class LearningCard extends HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: "open" }).append(
+              cardTemplate.content.cloneNode(true),
+            );
+          }
+        }
+        customElements.define("learning-card", LearningCard);
         customElements.define(
-          "learning-card",
-          class extends HTMLElement {
-            constructor() {
-              super();
-              this.attachShadow({ mode: "open" }).append(
-                cardTemplate.content.cloneNode(true),
-              );
-            }
-          },
+          "learning-card-fallback",
+          class extends LearningCard {},
         );
         document.querySelector("#support").textContent =
-          "当前浏览器支持 Custom Elements 与 Shadow DOM；外层内容通过命名/默认 slot 显示。";
-      } else
+          "当前浏览器支持 Custom Elements 与 Shadow DOM：第一张卡片展示传入的命名/默认 slot，第二张空卡片展示 slot 后备内容。";
+      } else {
         document.querySelector("#support").textContent =
-          "当前环境不支持组件API，保留 light DOM 正文。";
+          "当前环境不支持组件 API，保留 light DOM 正文。";
+      }
+
       let count = 0;
       document.querySelector("#add").addEventListener("click", () => {
         const fragment = document

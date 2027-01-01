@@ -8,10 +8,19 @@
   </head>
   <body data-lesson="1.4.2">
     <a href="#content" class="skip">跳到主要内容</a>
-    <header><a href="./README.md">基础质量示例目录</a></header>
+    <header>
+      <a href="./README.md">基础质量示例目录</a> ·
+      <a
+        href="../../../1-notes/01-web-fundamentals/1.4-quality-basics/1.4.2.accessibility-foundations.md"
+        >对应笔记 1.4.2</a
+      >
+    </header>
     <main>
       <h1 id="content" tabindex="-1">键盘、焦点与可访问反馈</h1>
-      <p>仅使用演示昵称。表单在本页生成预览，不上传、不存储。</p>
+      <p>
+        本页使用 <code>novalidate</code> 演示自建行内错误反馈（<code>#name-error</code> +
+        <code>aria-invalid</code> + 焦点回移），不叠加冗余浏览器默认气泡。表单仅在本页生成预览，不上传、不存储。
+      </p>
       <label class="check"
         ><input id="contrast" type="checkbox" />切换高对比配色</label
       >
@@ -24,7 +33,9 @@
           required
           aria-describedby="name-help name-error"
         />
-        <p id="name-help">输入任意非空演示昵称；空值会显示关联的错误。</p>
+        <p id="name-help" class="hint">
+          输入任意非空演示昵称；提交空值时会在下方显示行内错误并把焦点移回输入框。
+        </p>
         <p id="name-error" class="error"></p>
         <button type="submit">生成本地预览</button>
       </form>
@@ -34,18 +45,20 @@
       <section>
         <h2>手工验收</h2>
         <ul>
-          <li>按 Tab/Shift+Tab 走查顺序和焦点样式。</li>
-          <li>空值提交后，焦点回到有错误的字段。</li>
-          <li>浏览器放大后仍可阅读和操作。</li>
-          <li>颜色切换不是 WCAG 全量审计。</li>
+          <li>按 Tab / Shift+Tab 走查顺序与清晰焦点框。</li>
+          <li>空值提交后，焦点回到输入框，<code>aria-invalid="true"</code> 且行内错误可见。</li>
+          <li>开始输入后立即清除错误状态；再次提交生成预览。</li>
+          <li>浏览器放大至 200% 后内容仍可读；配色切换不是完整 WCAG 审计。</li>
         </ul>
       </section>
     </main>
+    <footer>WebDev Compass · 原生语义、键盘路径与清晰反馈是无障碍的起点。</footer>
     <script>
       const form = document.querySelector("#demo");
       const input = document.querySelector("#nickname");
       const error = document.querySelector("#name-error");
       const result = document.querySelector("#result");
+
       document
         .querySelector("#contrast")
         .addEventListener("change", (event) => {
@@ -53,27 +66,26 @@
             ? "contrast"
             : "default";
         });
+
       input.addEventListener("input", () => {
-        input.setCustomValidity("");
         input.removeAttribute("aria-invalid");
         error.textContent = "";
       });
+
       form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const valid = input.value.trim().length > 0;
-        input.setCustomValidity(valid ? "" : "请输入演示昵称。");
-        if (!valid) {
+        const value = input.value.trim();
+        if (!value) {
           input.setAttribute("aria-invalid", "true");
           error.textContent = "请输入演示昵称后重试。";
-          result.textContent = "预览未生成，请修正昵称。";
+          result.textContent = "预览未生成，请修正演示昵称。";
           result.dataset.state = "error";
-          input.reportValidity();
           input.focus();
           return;
         }
         input.removeAttribute("aria-invalid");
         error.textContent = "";
-        result.textContent = `你好，${input.value.trim()}。这是一份本地预览。`;
+        result.textContent = `你好，${value}。这是一份本地预览。`;
         result.dataset.state = "success";
       });
     </script>

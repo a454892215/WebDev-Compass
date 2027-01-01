@@ -68,24 +68,27 @@
     </main>
     <footer>本例离线运行，无账户、无上报。保留浏览器缩放与键盘操作。</footer>
     <script>
-      window.applyLessonState = (active) => {
-        document.querySelector("#viewport-values").textContent = JSON.stringify(
+      const updateViewportValues = () => {
+        const out = document.querySelector("#viewport-values");
+        if (!out) return;
+        out.textContent = JSON.stringify(
           {
-            innerWidth,
-            innerHeight,
-            devicePixelRatio,
+            innerWidth: window.innerWidth,
+            innerHeight: window.innerHeight,
+            devicePixelRatio: window.devicePixelRatio,
             visualWidth: window.visualViewport?.width ?? null,
             visualHeight: window.visualViewport?.height ?? null,
+            visualScale: window.visualViewport?.scale ?? null,
           },
           null,
           2,
         );
       };
-    </script>
-    <script>
-      window.addEventListener("DOMContentLoaded", () =>
-        window.applyLessonState(false),
-      );
+      window.applyLessonState = () => updateViewportValues();
+      window.addEventListener("DOMContentLoaded", updateViewportValues);
+      window.addEventListener("resize", updateViewportValues);
+      window.visualViewport?.addEventListener("resize", updateViewportValues);
+      window.visualViewport?.addEventListener("scroll", updateViewportValues);
     </script>
     <script src="./assets/lab.js" defer></script>
   </body>

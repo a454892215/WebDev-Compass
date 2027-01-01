@@ -12,7 +12,10 @@
   </head>
   <body>
     <a class="skip" href="#main">跳到主要内容</a>
-    <header><a href="./README.md">HTML 示例目录</a> · 无外部依赖</header>
+    <header>
+      <a href="./README.md">HTML 示例目录</a> ·
+      <a href="../../../1-notes/01-web-fundamentals/1.1-html/1.1.1.7.table.md">对应笔记 1.1.1.7</a>
+    </header>
     <main id="main" tabindex="-1">
       <h1>表头关系与数据表格</h1>
       <p>
@@ -21,9 +24,12 @@
       <section>
         <h2>学习时长记录</h2>
         <p id="table-help">
-          窄屏时只让表格区域横向滚动。按 Tab 聚焦后可用方向键滚动。
+          表格设置了最小宽度（<code>34rem</code>），在 390px 等窄屏下只让外层
+          <code>.table-scroll</code> 局部横向滚动，整页不会横向溢出。按 Tab
+          聚焦表格容器后可用左右方向键滚动。
         </p>
         <div
+          id="table-wrap"
           class="table-scroll"
           tabindex="0"
           role="region"
@@ -39,6 +45,7 @@
                 <th scope="col">主题</th>
                 <th scope="col">周一</th>
                 <th scope="col">周二</th>
+                <th scope="col">周三</th>
                 <th scope="col">合计</th>
               </tr>
             </thead>
@@ -47,19 +54,22 @@
                 <th scope="row">HTML</th>
                 <td>30</td>
                 <td>45</td>
-                <td>75</td>
+                <td>25</td>
+                <td>100</td>
               </tr>
               <tr>
                 <th scope="row">CSS</th>
                 <td>20</td>
                 <td>40</td>
-                <td>60</td>
+                <td>30</td>
+                <td>90</td>
               </tr>
               <tr>
                 <th scope="row">JavaScript</th>
                 <td>25</td>
                 <td>35</td>
-                <td>60</td>
+                <td>40</td>
+                <td>100</td>
               </tr>
             </tbody>
           </table>
@@ -73,8 +83,10 @@
     <footer>WebDev Compass · 先观察原生语义，再在 DevTools 中验证。</footer>
     <script>
       document.querySelector("#headers").addEventListener("click", () => {
+        const wrap = document.querySelector("#table-wrap");
+        const localScroll = wrap.scrollWidth > wrap.clientWidth;
         document.querySelector("#result").textContent =
-          `列头 ${document.querySelectorAll('th[scope="col"]').length} 个，行头 ${document.querySelectorAll('th[scope="row"]').length} 个；表格标题：${document.querySelector("caption").textContent}`;
+          `列头 ${document.querySelectorAll('th[scope="col"]').length} 个，行头 ${document.querySelectorAll('th[scope="row"]').length} 个；表格标题：${document.querySelector("caption").textContent.trim()}；局部横向滚动：${localScroll ? "已触发" : "当前视口足够宽"}（容器 ${wrap.clientWidth}px / 内容 ${wrap.scrollWidth}px）。`;
       });
     </script>
   </body>

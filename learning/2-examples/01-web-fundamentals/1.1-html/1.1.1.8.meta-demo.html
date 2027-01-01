@@ -16,7 +16,10 @@
   </head>
   <body>
     <a class="skip" href="#main">跳到主要内容</a>
-    <header><a href="./README.md">HTML 示例目录</a> · 无外部依赖</header>
+    <header>
+      <a href="./README.md">HTML 示例目录</a> ·
+      <a href="../../../1-notes/01-web-fundamentals/1.1-html/1.1.1.8.meta.md">对应笔记 1.1.1.8</a>
+    </header>
     <main id="main" tabindex="-1">
       <h1>元信息与脚本加载</h1>
       <p>
@@ -29,6 +32,49 @@
         <p id="result" class="status" role="status">
           本页脚本是本地外部文件，以 defer 加载。按钮监听在 HTML 解析后注册。
         </p>
+      </section>
+      <section>
+        <h2>三种 script 加载方式对比</h2>
+        <div
+          class="table-scroll"
+          tabindex="0"
+          role="region"
+          aria-label="script 加载方式对比表"
+        >
+          <table>
+            <caption>
+              普通阻塞脚本、defer 与 type="module" 的解析和执行差异
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">写法</th>
+                <th scope="col">是否阻塞 HTML 解析</th>
+                <th scope="col">执行时机</th>
+                <th scope="col">说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><code>&lt;script src="..."&gt;</code></th>
+                <td>下载与执行均阻塞</td>
+                <td>遇到标签立即执行</td>
+                <td>放在 head 中时，body 里的元素尚未解析，查询会得到 null</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>&lt;script src="..." defer&gt;</code></th>
+                <td>后台并行下载，不阻塞</td>
+                <td>HTML 解析完后、DOMContentLoaded 前按顺序执行</td>
+                <td>本页采用此方式，可安全查询 #read-meta 并保持脚本顺序</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>&lt;script type="module" src="..."&gt;</code></th>
+                <td>后台并行下载模块图，不阻塞</td>
+                <td>默认具备延后行为（同 defer），默认严格模式与独立作用域</td>
+                <td>支持 import/export；现代前端工程与原生模块化首选</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
       <section>
         <h2>观察清单</h2>

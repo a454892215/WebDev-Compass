@@ -41,6 +41,13 @@
         <div id="target" class="sample items">
           <span>导航</span><span>正文</span><span>操作</span>
         </div>
+        <pre
+          id="media-values"
+          class="readout"
+          tabindex="0"
+          role="region"
+          aria-label="媒体查询实时匹配状态"
+        ></pre>
       </section>
       <section>
         <h2>实际计算与观察</h2>
@@ -66,6 +73,30 @@
     </main>
     <footer>本例离线运行，无账户、无上报。保留浏览器缩放与键盘操作。</footer>
 
+    <script>
+      const wideQuery = window.matchMedia("(min-width: 800px)");
+      const updateMediaReadout = () => {
+        const targetEl = document.querySelector("#target");
+        const cols = targetEl
+          ? getComputedStyle(targetEl).gridTemplateColumns
+          : "";
+        const mediaOut = document.querySelector("#media-values");
+        if (!mediaOut) return;
+        mediaOut.textContent = JSON.stringify(
+          {
+            innerWidth: window.innerWidth,
+            "matchMedia('(min-width: 800px)').matches": wideQuery.matches,
+            gridTemplateColumns: cols,
+          },
+          null,
+          2,
+        );
+      };
+      window.applyLessonState = updateMediaReadout;
+      window.addEventListener("DOMContentLoaded", updateMediaReadout);
+      window.addEventListener("resize", updateMediaReadout);
+      wideQuery.addEventListener("change", updateMediaReadout);
+    </script>
     <script src="./assets/lab.js" defer></script>
   </body>
 </html>

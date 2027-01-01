@@ -16,10 +16,10 @@
       <h1>
         尺寸与位置：offsetWidth/Height、clientWidth/Height、getBoundingClientRect()
       </h1>
-      <p>不同尺寸API测量不同盒子；选对坐标系比记住数字更重要。</p>
+      <p>不同尺寸 API 测量的是盒模型的不同边界；先看清下方元素的实际 CSS，再对照读数。</p>
       <p class="hint">
         只在本页观察，不上传数据；请通过本地 HTTP
-        服务打开。先预测，再运行并解释。
+        服务打开。先根据 CSS 自己心算 3 个数值，再点“运行本节实验”验证。
       </p>
       <section aria-labelledby="controls-title">
         <h2 id="controls-title">实验操作</h2>
@@ -27,6 +27,14 @@
           <div id="measure" class="measure-box">
             200px border-box，含padding与border，再scale(.8)
           </div>
+          <pre aria-label="目标元素 .measure-box 的生效 CSS"><code>.measure-box {
+  box-sizing: border-box; /* 来自全局 * 规则 */
+  inline-size: 200px;     /* 布局总宽 = content(170) + padding(10×2) + border(5×2) = 200px */
+  padding: 10px;          /* 内边距左右共 20px */
+  border: 5px solid #075d60; /* 边框左右共 10px → clientWidth = 200 - 10 = 190px */
+  transform: scale(0.8);  /* 视觉缩放 0.8 → rect.width = 200 × 0.8 = 160px */
+  transform-origin: left top;
+}</code></pre>
         </div>
         <button id="run" type="button">运行本节实验</button>
       </section>
@@ -47,10 +55,10 @@
           tabindex="0"
           role="region"
           aria-labelledby="code-title"
-        ><code>const box = document.querySelector(&#x27;.box&#x27;);
-console.log(box.offsetWidth);       // 布局边框盒
-console.log(box.clientWidth);       // 内边距区域
-console.log(box.getBoundingClientRect().width); // 受变换影响</code></pre>
+        ><code>const box = document.querySelector(&#x27;#measure&#x27;);
+console.log(box.offsetWidth);                  // 200（border-box 布局宽，忽略 transform）
+console.log(box.clientWidth);                  // 190（200 - 左右 border 5×2，不含滚动条）
+console.log(box.getBoundingClientRect().width); // 160（200 × 0.8，反映最终视觉盒）</code></pre>
       </section>
       <p>
         <a

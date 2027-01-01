@@ -5,7 +5,7 @@
   "initialStatus": "failed",
   "status": "passed",
   "reviewedAt": "2027-01-01T14:08:03+00:00",
-  "sourceFingerprint": "ee1efb559744193f876e89dcd09184986b76e94a31fa7df1b872f64cb79435bb",
+  "sourceFingerprint": "c726780636bab9f0878b7bded2ff3b0b84c43452cf9d8f46ec2b53428dddd3fd",
   "criteria": [
     {
       "id": "R01",

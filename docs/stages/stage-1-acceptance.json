@@ -4,8 +4,8 @@
   "stage": 1,
   "initialStatus": "failed",
   "status": "passed",
-  "reviewedAt": "2026-11-24T15:12:55.122018+00:00",
-  "sourceFingerprint": "66a384314c2ee81bea7a5868e234c850d37d294d2f52144396a1b153a183db47",
+  "reviewedAt": "2027-01-01T14:08:03+00:00",
+  "sourceFingerprint": "7b295fcf30bd1cdd307e6e6ed63201cf6dd90298e19e8cc188fc7dc8fc72304e",
   "criteria": [
     {
       "id": "R01",
@@ -125,6 +125,12 @@
       "blocking": true,
       "status": "closed",
       "resolution": "修复动画/XHR/服务路径、HTML链接；排错及共享任务具体化并核对实际项目。"
+    },
+    {
+      "id": "S1-full-four-part-clarity",
+      "blocking": true,
+      "status": "closed",
+      "resolution": "2026-11-26全面重构阶段1全部106点四部分教案/示例/练习与综合实践源码，清除模板套话与CSS练习驼峰属性，补齐图示/表格/移动端对照与可复现排错代码，修复多项演示与任务错配；静态/链接/语法/契约全过，浏览器重跑边界见STAGE_0_1_ACCEPTANCE.md。"
     }
   ],
   "verification": [
