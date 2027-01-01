@@ -63,3 +63,18 @@ Chrome为后台真实浏览器、模拟桌面/手机视口，**未做真机或�
 本阶段达标后，按阶段4学习Vue 3组件、路由、Pinia及Nuxt渲染/数据获取。独立的web-common与两端宿主继续在各自项目中实施，不在本知识库修改。
 
 机器验收：[stage-3-acceptance.json](../stages/stage-3-acceptance.json)。内容变更后应复核受影响证据再更新指纹，不能只改摘要消除门禁。学习者按实际独立实现更新复选框。
+
+## 2026-11-26：阶段 3 四部分教学清晰度全面重构复核
+
+本轮在不改动五个共享可运行工程（`package-lab`、`vite-lab`、`3.3-typescript`、`quality-lab`、`4-practice/03-engineering`）源码与测试的前提下，全面重构 3.1–3.5 全部 36 个知识点的理论笔记、操作卡、独立练习与综合任务说明（共 112 篇 Markdown）：
+
+- **R02 / R03 递进与准确性**：将 36 篇高度压缩的单片段提纲扩写为“痛点 → 最简模型 → 多层递进代码 → 具体移动端（Kotlin/Dart/Flutter/Gradle/Xcode）对照 → 常见误区”的清晰教案；修复 `3.1.5` YAML 代码块围栏、`3.4.2` bash 代码块围栏、`3.5.1` `addTask` 错误调用签名及 `3.1.1-demo.md` 脚本名不一致；补齐 `Pick/Omit/Partial/Record`、`switch + never`、交叉冲突、`.d.ts`、`tsconfig.json`、Vue `defineComponent`/`defineProps`、Webpack `module.rules`/`plugins`、HMR `dispose`、`sideEffects`、Source Map 4 模式、Vitest 漏 `await`、Coverage 4 指标等正文与练习脱节项。
+- **R04 / R05 / R06 四部分分工与去重**：彻底解除“理论 / 示例卡 / 独立练习 / 综合任务”四处照抄循环；操作卡补齐对应实验文件行号、命令与精确 `TSxxxx` 诊断码；全部 36 份独立练习补入起始/故障代码与可操作参考要点；`4-practice/03-engineering/tasks.md` 逐项补充阅读任务板真实文件指针。
+- **R08 证据边界**：`check_learning_delivery.py --stage 3` 36/36（0 错）、阶段 3 全部 801 条站内链接 0 错、`check_stage_acceptance.py --stage 3` 通过。五个实验及综合工程的可执行代码未改，复用 2026-11-24 的 6 份运行时/浏览器验收 JSON 证据，不冒充本轮重跑浏览器或真机测试。
+
+## 2027-01-01 补交复核
+
+按 R01–R09 核对 36 个知识点的教案、操作卡、练习和综合任务。调整独立临时目录、任务类型名与学习顺序，修正 TypeScript 6 在项目目录中只编译指定文件的命令。保留原有工程源码与发布流程。
+
+- 以实验包锁定的 TypeScript 6.0.3 逐题试编译 3.3 的 12 组练习，按题意补齐 3.3.7 的函数类型。复现 TS5112，分别验证单文件与项目编译。5 项工程类型检查通过。
+- 测试临时目录创建失败时的停止条件、包内容清单、8 个版本范围断言及任务标题空白、120 和 121 个字符的边界。不执行远程发布，未修改的工程界面沿用原有记录。

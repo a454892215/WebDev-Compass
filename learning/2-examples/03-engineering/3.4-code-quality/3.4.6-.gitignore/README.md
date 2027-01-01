@@ -1,25 +1,33 @@
-# 3.4.6 Git ignore 与 npm 打包：分别核对跟踪范围和发布产物：真实示例入口
+# 3.4.6 Git ignore 与 npm 打包：分别核对跟踪范围和发布产物 — 示例运行指引
 
-此点共享[质量与测试实验工程](../../3.5-testing-basics/quality-lab/README.md)，不是伪造工具输出的HTML演示。
+本节共享可执行实验工程 [quality-lab](../../3.5-testing-basics/quality-lab/README.md)，通过临时 Git 仓库与临时 npm 包的 `npm pack --dry-run` 演示两套忽略机制的差异（绝不向远端发布任何包，也不使用任何真实凭据）。
 
-## 运行
+## 运行命令
 
-从仓库根进入 `learning/2-examples/03-engineering/3.5-testing-basics/quality-lab`，先按共享README安装锁定依赖，再运行 `pnpm verify:tools`。脚本工作目录必须是 lab；无需在主仓库安装 hooks。
+```bash
+cd learning/2-examples/03-engineering/3.5-testing-basics/quality-lab
+pnpm install --frozen-lockfile --ignore-scripts
 
-## 对照代码
+# 1. 运行工具核验脚本（含 Git 已跟踪陷阱 + npm pack dry-run 对比）
+pnpm verify:tools
 
-- [.gitignore](../../3.5-testing-basics/quality-lab/.gitignore)
-- [verify-tools.mjs](../../3.5-testing-basics/quality-lab/verify-tools.mjs)
-- [package.json](../../3.5-testing-basics/quality-lab/package.json)
+# 2. 在当前实验工程核对 .gitignore 对指定路径的命中规则（只读命令）
+git check-ignore -v dist/ coverage/ .cache/
+```
 
-## 操作与预期
+## 关键文件与行号定位
 
-verify:tools 在临时仓库证明已跟踪 sample.js 后来被忽略仍留在索引；临时 npm 包用无敏感内容的 dummy-secret.txt 证明 .npmignore 与 .gitignore 的差异，补规则后 dry-run 清单不再包含它。没有发布任何包。
+- [.gitignore](../../3.5-testing-basics/quality-lab/.gitignore)（第 1–6 行）：排除 `node_modules/`、`dist/`、`coverage/`、`test-results/`、`playwright-report/`、`.cache/`。
+- [package.json](../../3.5-testing-basics/quality-lab/package.json)（第 4 行）：声明 `"private": true`，防止实验工程被误发布到 npm。
+- [verify-tools.mjs](../../3.5-testing-basics/quality-lab/verify-tools.mjs)（第 223–230、241–265 行）：
+  - 第 223–230 行：把已经提交过的 `sample.js` 追加进 `.gitignore`，通过 `git ls-files sample.js` 证明它依然留在 Git 索引中；
+  - 第 241–265 行：在临时打包目录放入无害占位文件 `dummy-secret.txt`（内容为 `DEMO_ONLY_NOT_A_SECRET`），仅把它写入 `.gitignore` 而新建的 `.npmignore` 只排除了 `notes.txt`；运行 `npm pack --dry-run --json --ignore-scripts` 证明 `dummy-secret.txt` 确实进入了产物清单，补齐规则后再次 dry-run 确认已移除。
 
-先预测结果，再执行命令并对照文件。失败负例在工具脚本内生成和清理，`expected nonzero` 是验证目标，不代表正常工程应失败。
+## 预期输出摘要
 
-## 边界
+1. `pnpm verify:tools` 输出 `Quality tool checks: 9 passed`，本节对应的两项为：
+   - `Git ignore does not untrack existing source` → `passed`
+   - `npm pack dry run proves npmignore and gitignore differ` → `passed`（`Only harmless DEMO_ONLY fixture; no archive published`）
+2. `git check-ignore -v dist/ coverage/ .cache/`：逐行显示命中的 `.gitignore` 文件路径与行号。
 
-适合阻止产物和本地配置误入库/包；忽略不是加密或秘密防线。真实凭据泄漏须撤销/轮换，删除工作区文件不删除历史。git rm --cached 会修改索引，先核对目标，不在本课程主仓库批量执行。private:true 防误发布但不替代产物审查。
-
-[理论](../../../../1-notes/03-engineering/3.4-code-quality/3.4.6..gitignore.md) · [练习](../../../../3-exercises/03-engineering/3.4-code-quality/3.4.6..gitignore.md)
+[返回理论笔记](../../../../1-notes/03-engineering/3.4-code-quality/3.4.6..gitignore.md) · [前往独立练习](../../../../3-exercises/03-engineering/3.4-code-quality/3.4.6..gitignore.md)

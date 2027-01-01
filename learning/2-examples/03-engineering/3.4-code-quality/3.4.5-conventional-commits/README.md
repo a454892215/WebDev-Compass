@@ -1,23 +1,32 @@
-# 3.4.5 Conventional Commits：写清变更类型、范围与破坏性变化：真实示例入口
+# 3.4.5 Conventional Commits：写清变更类型、范围与破坏性变化 — 示例运行指引
 
-此点共享[质量与测试实验工程](../../3.5-testing-basics/quality-lab/README.md)，不是伪造工具输出的HTML演示。
+本节共享可执行实验工程 [quality-lab](../../3.5-testing-basics/quality-lab/README.md)，通过受控脚本核验教学标题子集，并对比真实仓库提交历史。
 
-## 运行
+## 运行命令
 
-从仓库根进入 `learning/2-examples/03-engineering/3.5-testing-basics/quality-lab`，先按共享README安装锁定依赖，再运行 `pnpm verify:tools`。脚本工作目录必须是 lab；无需在主仓库安装 hooks。
+```bash
+cd learning/2-examples/03-engineering/3.5-testing-basics/quality-lab
+pnpm install --frozen-lockfile --ignore-scripts
 
-## 对照代码
+# 1. 运行工具核验脚本（包含提交标题正负样本断言）
+pnpm verify:tools
 
-- [verify-tools.mjs](../../3.5-testing-basics/quality-lab/verify-tools.mjs)
+# 2. 查看本仓库最近 10 条真实提交标题，对照 type/scope/描述写法
+git log -n 10 --oneline
+```
 
-## 操作与预期
+## 关键文件与行号定位
 
-verify:tools 检查两个合法教学标题和一个无结构标题；使用的是项目标题子集正则，并非完整规范解析器。真实规范包括正文/footer，多行内容不能靠这一个正则完全验证。
+- [verify-tools.mjs](../../3.5-testing-basics/quality-lab/verify-tools.mjs)（第 232–239 行）：
+  - 第 232 行定义教学标题子集正则 `/^[a-z]+(?:\([^)]+\))?!?: \S.+$/u`；
+  - 第 233–234 行断言合法标题 `fix(parser)!: 修复解码契约` 与 `docs: 补充说明` 返回 `true`；
+  - 第 235 行断言无结构标题 `随便提交` 返回 `false`。
 
-先预测结果，再执行命令并对照文件。失败负例在工具脚本内生成和清理，`expected nonzero` 是验证目标，不代表正常工程应失败。
+## 预期输出摘要
 
-## 边界
+1. `pnpm verify:tools` 输出 `Quality tool checks: 9 passed`。
+2. 对应核验项 `Conventional Commit header examples` 详情明确标示：
+   - `Project educational header subset only, not a full specification parser`
+   - 提醒学习者：该单行正则仅演示标题结构，不解析多行正文与 `BREAKING CHANGE:` 页脚，也无法判断 `type` 是否与实际代码 diff 语义相符。
 
-适合变更日志和回溯。标题格式不会保证业务质量、测试充分或自动发布安全；语义版本和发布仍需团队规则、兼容分析与授权。本仓库默认中文描述，保留英文 type/scope。
-
-[理论](../../../../1-notes/03-engineering/3.4-code-quality/3.4.5.conventional-commits.md) · [练习](../../../../3-exercises/03-engineering/3.4-code-quality/3.4.5.conventional-commits.md)
+[返回理论笔记](../../../../1-notes/03-engineering/3.4-code-quality/3.4.5.conventional-commits.md) · [前往独立练习](../../../../3-exercises/03-engineering/3.4-code-quality/3.4.5.conventional-commits.md)

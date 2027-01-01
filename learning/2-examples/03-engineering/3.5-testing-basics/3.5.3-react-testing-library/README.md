@@ -1,24 +1,40 @@
-# 3.5.3 Vue Test Utils：挂载 Vue 3 组件并验证 props/emits：真实示例入口
+# 3.5.3 Vue Test Utils：挂载 Vue 3 组件并验证 props/emits — 示例运行指引
 
-此点共享[质量与测试实验工程](../quality-lab/README.md)，不是伪造工具输出的HTML演示。
+本节共享可执行实验工程 [quality-lab](../quality-lab/README.md)，通过纯 TypeScript `defineComponent` + `h` 组件演示 Vue Test Utils v2 的完整挂载、触发、事件断言与自动卸载链路。
 
-## 运行
+## 运行命令
 
-从仓库根进入 `learning/2-examples/03-engineering/3.5-testing-basics/quality-lab`，先按共享README安装锁定依赖，再运行 `pnpm test`。脚本工作目录必须是 lab；无需在主仓库安装 hooks。
+```bash
+cd learning/2-examples/03-engineering/3.5-testing-basics/quality-lab
+pnpm install --frozen-lockfile --ignore-scripts
 
-## 对照代码
+# 仅运行 Vue 3 组件测试
+pnpm exec vitest run tests/component.test.ts
 
-- [src/TaskButton.ts](../quality-lab/src/TaskButton.ts)
-- [tests/component.test.ts](../quality-lab/tests/component.test.ts)
+# 或运行完整 Vitest 套件（含单元 + 组件）
+pnpm test
+```
 
-## 操作与预期
+## 关键文件与行号定位
 
-完整 component.test.ts 导入 mount/expect，enableAutoUnmount(afterEach) 清理挂载。点击后检查 emitted，再 setProps(done:true) 检查 aria-pressed；没有把 jsdom 挂载称为真实浏览器截图。
+- [vitest.config.ts](../quality-lab/vitest.config.ts)（第 4 行）：配置 `environment: 'jsdom'`，为 Vue Test Utils 提供模拟 DOM 环境。
+- [src/TaskButton.ts](../quality-lab/src/TaskButton.ts)（第 1–19 行）：
+  - 第 5 行：声明必填 `task` 属性（`Object as PropType<Task>`）；
+  - 第 6 行：声明 `toggle` 事件及其参数运行时校验（正整数 `id`）；
+  - 第 8–17 行：通过 `h('button', ...)` 渲染原生按钮，绑定 `aria-pressed` 与 `onClick`。
+- [tests/component.test.ts](../quality-lab/tests/component.test.ts)（第 1–15 行）：
+  - 第 4 行：`enableAutoUnmount(afterEach)` 自动卸载每个用例的组件树；
+  - 第 7–11 行：`mount`、`await trigger('click')`、断言 `emitted('toggle')` 为 `[[7]]` 且原对象 `task.done` 仍为 `false`；
+  - 第 12–14 行：`await setProps(...)` 模拟父级更新状态后，断言 `aria-pressed` 变为 `'true'`、文案切换为 `'撤销：组件练习'`。
 
-先预测结果，再执行命令并对照文件。失败负例在工具脚本内生成和清理，`expected nonzero` 是验证目标，不代表正常工程应失败。
+## 预期输出摘要
 
-## 边界
+```text
+ ✓ tests/component.test.ts (1 test)
+   ✓ 组件展示props并发出领域id，不改父数据
 
-适合组件公开契约。await trigger/setProps 等待 Vue 更新；不要只断言内部实例私有变量。jsdom不提供可靠真实布局，ARIA属性存在也不证明屏幕阅读器全部通过。此例用h避开尚未学习的SFC编译配置。
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+```
 
-[理论](../../../../1-notes/03-engineering/3.5-testing-basics/3.5.3.react-testing-library.md) · [练习](../../../../3-exercises/03-engineering/3.5-testing-basics/3.5.3.react-testing-library.md)
+[返回理论笔记](../../../../1-notes/03-engineering/3.5-testing-basics/3.5.3.react-testing-library.md) · [前往独立练习](../../../../3-exercises/03-engineering/3.5-testing-basics/3.5.3.react-testing-library.md)

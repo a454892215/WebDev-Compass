@@ -1,19 +1,21 @@
-# 阶段3：阅读任务板逐点综合任务
+# 阶段 3：阅读任务板逐点综合任务
 
-前置：先读[项目说明](./README.md)，运行已有实现，再在自己的副本完成扩展。以下36项是学习任务与验收标准，不表示作者已替学习者完成全部扩展。主工程已有原生TS任务板、失败恢复、纯模型/服务测试、产物检查与E2E；workspace、Husky、Vue组件在独立实验中，Webpack只作配置阅读。
+前置：先读 [项目说明](./README.md) 并运行 `pnpm check`，熟悉现有工程后再在自己的副本完成扩展。
 
-推荐顺序：3.1 → 3.3.1–3.3.10 → 3.2 → 3.4 → 3.5；3.3.11与3.5.3为Vue最小桥接，完整Vue/Nuxt留阶段4。各任务保留“改动、运行命令、预期/实际、失败原因、修复结果”，不必额外填写复杂表单。
+- **主工程已有实现**：原生 Vite + TypeScript 阅读任务板（`src/domain/model.ts`、`src/domain/statistics.ts`、`src/services/load-tasks.ts`、`src/main.ts`）、失败恢复、单元/服务测试、隐藏 Source Map 产物校验（`scripts/check-build.mjs`）与 Playwright E2E。
+- **独立实验支线**：pnpm workspace（`package-lab`）、HMR 计数与 Webpack 阅读（`vite-lab`）、Husky 与 Vue `TaskButton` 组件测试（`quality-lab`）保留在对应 `2-examples` 实验中，不强行塞进单包任务板。
+- **推荐顺序**：`3.1 → 3.3.1–3.3.10 → 3.2 → 3.4 → 3.5`（`3.3.11` 与 `3.5.3` 为 Vue 最小桥接）。
 
 <a id="p-3-1-1"></a>
 
 ## 3.1.1 package.json：依赖、脚本与运行环境
 
-为任务板逐项解释scripts、依赖类型、Node范围与private，指出真实命令入口，不把声明当验证。
+**查看文件**：`package.json`、`pnpm-workspace.yaml`。逐项解释任务板的 `scripts`、`dependencies`/`devDependencies`、`engines`、`packageManager` 与 `private`，并标明每个检查脚本的实际命令入口。
 
 验收：
 
-- [ ] 能说明typecheck、build、test各检查什么，错误退出能被发现。
-- [ ] 依赖版本和运行环境有记录，private防误发布且不把它当秘密保护。
+- [ ] 能说明 `typecheck`、`build`、`lint`、`test` 各检查哪一层问题，以及非零退出码如何阻断流程。
+- [ ] 记录本机运行时与依赖版本，解释 `private: true` 防误发布但不提供秘密保护。
 
 [理论](../../1-notes/03-engineering/3.1-package-management/3.1.1.package.json.md) · [示例](../../2-examples/03-engineering/3.1-package-management/3.1.1.package.json-demo.md) · [独立练习](../../3-exercises/03-engineering/3.1-package-management/3.1.1.package.json.md)
 
@@ -21,12 +23,12 @@
 
 ## 3.1.2 npm、Yarn、pnpm：安装、脚本与本地打包
 
-在任务板用pnpm脚本完成安装与检查；filter命令和本地pack转到3.1 package-lab操作，不对private任务板执行真实publish。
+**查看文件**：`package.json`、`pnpm-workspace.yaml`（多包 `--filter` 与 `pnpm pack` 在 `3.1 package-lab` 演练）。在任务板用 `pnpm` 执行安装与检查，不对 `private` 任务板执行真实 `publish`。
 
 验收：
 
-- [ ] 能区分安装、运行、归档与发布。
-- [ ] filter仅运行预期包，pack清单无凭据/缓存和node_modules。
+- [ ] 清晰区分依赖安装、脚本运行、本地归档（`pack`）与远程发布（`publish`）四个动作。
+- [ ] 在 `package-lab` 验证 `--filter` 只运行目标包，且 `pack` 归档清单不含凭据、缓存或 `node_modules`。
 
 [理论](../../1-notes/03-engineering/3.1-package-management/3.1.2.npm-yarn-pnpm.md) · [示例](../../2-examples/03-engineering/3.1-package-management/3.1.2.npm-yarn-pnpm-demo.md) · [独立练习](../../3-exercises/03-engineering/3.1-package-management/3.1.2.npm-yarn-pnpm.md)
 
@@ -34,12 +36,12 @@
 
 ## 3.1.3 SemVer：范围、零主版本与预发布
 
-为任务板一项工具依赖设计升级范围，并说明锁文件与兼容回归各负责什么。
+**查看文件**：`package.json`、`pnpm-lock.yaml`。为任务板中一项开发依赖设计升级范围策略，并说明 SemVer 范围、锁文件与回归测试各自负责什么。
 
 验收：
 
-- [ ] 手算^1.2.3、~1.2.3、^0.2.3、^0.0.3边界后与实现核对。
-- [ ] 不能把满足范围当作功能/安全已验证。
+- [ ] 手算 `^1.2.3`、`~1.2.3`、`^0.2.3`、`^0.0.3` 与预发布版本边界，并与 `package-lab` 核对一致。
+- [ ] 说明为何“满足 SemVer 范围”不等于功能兼容或安全已验证。
 
 [理论](../../1-notes/03-engineering/3.1-package-management/3.1.3.item-3-1-3.md) · [示例](../../2-examples/03-engineering/3.1-package-management/3.1.3.item-3-1-3-demo.md) · [独立练习](../../3-exercises/03-engineering/3.1-package-management/3.1.3.item-3-1-3.md)
 
@@ -47,12 +49,12 @@
 
 ## 3.1.4 锁文件：解析图与冻结安装
 
-在任务板保持manifest与pnpm锁一致，升级时同时审查锁变化并运行检查。
+**查看文件**：`package.json`、`pnpm-lock.yaml`。在任务板保持 manifest 与锁文件同步；在副本制造版本漂移后运行 `pnpm install --frozen-lockfile` 验证拒绝机制。
 
 验收：
 
-- [ ] 原工程冻结安装退出0且锁文件未被改写。
-- [ ] 临时副本manifest不一致时冻结命令非0，能指出修复路径。
+- [ ] 原工程冻结安装退出 `0` 且 `pnpm-lock.yaml` 未被改写。
+- [ ] 副本 manifest 与锁不一致时冻结安装返回非零（`ERR_PNPM_OUTDATED_LOCKFILE`），并写出正确同步步骤。
 
 [理论](../../1-notes/03-engineering/3.1-package-management/3.1.4.package-lock.json.md) · [示例](../../2-examples/03-engineering/3.1-package-management/3.1.4.package-lock.json-demo.md) · [独立练习](../../3-exercises/03-engineering/3.1-package-management/3.1.4.package-lock.json.md)
 
@@ -60,12 +62,12 @@
 
 ## 3.1.5 pnpm workspace：两个包的明确依赖
 
-评估阅读任务板当前是否需要workspace；如新增共享纯模型包，在副本显式声明依赖方向。
+**查看文件**：`pnpm-workspace.yaml`、`src/domain/model.ts`（并对照 `3.1 package-lab`）。评估当前单包任务板是否需要拆分为 workspace；如需抽出共享纯模型包，在副本显式声明单向依赖。
 
 验收：
 
-- [ ] 在package-lab指出workspace根、包入口和app→math依赖；若扩展任务板，在副本另画app→model方向。
-- [ ] 允许保持单包，并有基于当前规模的理由；不把本地链接当发布完成。
+- [ ] 指出 `package-lab` 的 workspace 根、包入口与 `app → @compass/math` 依赖方向。
+- [ ] 给出任务板当前保持单包的合理依据（或在副本中明确 `app → model` 依赖方向），不把本地链接等同于已发布包。
 
 [理论](../../1-notes/03-engineering/3.1-package-management/3.1.5.monorepo.md) · [示例](../../2-examples/03-engineering/3.1-package-management/3.1.5.monorepo-demo.md) · [独立练习](../../3-exercises/03-engineering/3.1-package-management/3.1.5.monorepo.md)
 
@@ -73,12 +75,12 @@
 
 ## 3.1.6 项目目录：源码、静态资源、测试与产物
 
-为任务板画出入口、领域模型、UI、测试和产物边界，再新增功能时指出应改的源码与测试。
+**查看文件**：`index.html`、`public/fixtures/`、`src/`、`tests/`、`dist/`。画出任务板的入口、领域模型、服务层、UI、测试与产物边界，并指出新增“按状态筛选”功能应改动哪些目录。
 
 验收：
 
-- [ ] 明确浏览器入口、源码模块与public资源消费路径。
-- [ ] 构建后文件与源文件职责区分，node_modules/dist不夹带提交。
+- [ ] 区分 `index.html` 入口、`src/` 模块打包与 `public/fixtures/` 原样拷贝的消费路径。
+- [ ] 说明源码与 `dist/` 产物职责边界，确认 `node_modules/` 与 `dist/` 不提交到仓库。
 
 [理论](../../1-notes/03-engineering/3.1-package-management/3.1.6.src.md) · [示例](../../2-examples/03-engineering/3.1-package-management/3.1.6.src-demo.md) · [独立练习](../../3-exercises/03-engineering/3.1-package-management/3.1.6.src.md)
 
@@ -86,38 +88,38 @@
 
 ## 3.2.1 构建工具：转换、模块图与检查边界
 
-审查任务板的typecheck/build/lint/test命令各自职责，并在副本注入类型错误验证门禁。
+**查看文件**：`package.json`、`vite.config.ts`、`tsconfig.json`。梳理任务板 `typecheck`、`build`、`lint`、`test` 四道命令的分工，并在副本注入一处 TS 类型错误验证门禁行为。
 
 验收：
 
-- [ ] 能区分转换、类型、lint、测试的证据。
-- [ ] 类型错误副本中Vite单独转换不充当类型通过。
+- [ ] 分别说明类型检查、代码转换打包、静态规范检查与测试各自产出的证据。
+- [ ] 在含类型错误的副本中验证 `vite build` 仅做类型擦除，不能替代 `tsc --noEmit`。
 
 [理论](../../1-notes/03-engineering/3.2-build-tools/3.2.1.hmr.md) · [示例](../../2-examples/03-engineering/3.2-build-tools/3.2.1.hmr-demo.md) · [独立练习](../../3-exercises/03-engineering/3.2-build-tools/3.2.1.hmr.md)
 
 <a id="p-3-2-2"></a>
 
-## 3.2.2 Vite：入口、配置、alias和公开环境变量
+## 3.2.2 Vite：入口、配置、alias 和公开环境变量
 
-核对任务板index入口、tsconfig与Vite alias及公开标签，不把VITE_当密钥管理。
+**查看文件**：`index.html`、`vite.config.ts`、`tsconfig.json`、`.env.example`。核对任务板的入口脚本、alias 路径映射及公开 `VITE_*` 标签注入方式。
 
 验收：
 
-- [ ] 实际运行入口与别名对应，build后公开标签可在客户端观察。
-- [ ] 说明开发/构建时配置与后续Nuxt运行配置不同。
+- [ ] 确认同一路径别名在 `tsconfig.json` 与 `vite.config.ts` 保持一致，且公开 `VITE_*` 标签在构建后可见。
+- [ ] 解释构建时静态替换与服务端/Nuxt 运行时配置的区别，明确不把 `VITE_*` 用于密钥。
 
 [理论](../../1-notes/03-engineering/3.2-build-tools/3.2.2.vite.md) · [示例](../../2-examples/03-engineering/3.2-build-tools/3.2.2.vite-demo.md) · [独立练习](../../3-exercises/03-engineering/3.2-build-tools/3.2.2.vite.md)
 
 <a id="p-3-2-3"></a>
 
-## 3.2.3 Webpack核心概念：按需对照
+## 3.2.3 Webpack 核心概念：按需对照
 
-若未来接手Webpack任务板，写入口/转换/产物迁移清单；当前工程继续Vite，不强引第二构建器。
+**查看文件**：`vite.config.ts`（对照 `3.2 vite-lab/webpack.config.cjs`）。假设未来接手同功能 Webpack 遗留任务板，写出 `entry / output / loader / plugin` 的对应迁移清单（当前工程保持 Vite）。
 
 验收：
 
-- [ ] 能分别解释entry、output、loader、plugin与HMR边界。
-- [ ] 明确本轮只阅读/语法检查配置，未做Webpack兼容验收。
+- [ ] 准确区分 Webpack 中 `entry`、`output`、`module.rules`（loader）与 `plugins` 的职责。
+- [ ] 明确当前仅做配置对照与语法核对，不强行在任务板引入第二套构建器。
 
 [理论](../../1-notes/03-engineering/3.2-build-tools/3.2.3.webpack.md) · [示例](../../2-examples/03-engineering/3.2-build-tools/3.2.3.webpack-demo.md) · [独立练习](../../3-exercises/03-engineering/3.2-build-tools/3.2.3.webpack.md)
 
@@ -125,25 +127,25 @@
 
 ## 3.2.4 HMR：更新边界与状态保留
 
-先在3.2的vite-lab将计数加至3，修改message.ts并核对HMR；再回任务板修改CSS，比较模块更新与全页刷新。任务板没有示例计数器，也未为main.ts实现手工accept，不能把lab的状态保持结论套过来。
+**查看文件**：`src/styles.css`、`src/main.ts`（先对照 `3.2 vite-lab`）。先在 `vite-lab` 验证 `accept` 保留计数与 `document` 身份；再回任务板修改 `src/styles.css` 与 `src/main.ts`，对比 CSS 热替换与无 `accept` 边界时的整页刷新。
 
 验收：
 
-- [ ] vite-lab中消息改变后计数仍3、document身份不变，删除accept的副本可观察到刷新差异。
-- [ ] 记录任务板实际更新结果及可接受边界；解释变化可能回退全页刷新，不宣称任意状态都会保留。
+- [ ] 记录 `vite-lab` 中保留计数与删除 `accept` 后整页刷新的对比证据。
+- [ ] 记录任务板修改 CSS 与修改 `src/main.ts` 时的实际刷新行为，不把 `vite-lab` 的状态保留误套到任务板。
 
 [理论](../../1-notes/03-engineering/3.2-build-tools/3.2.4.hmr.md) · [示例](../../2-examples/03-engineering/3.2-build-tools/3.2.4.hmr-demo.md) · [独立练习](../../3-exercises/03-engineering/3.2-build-tools/3.2.4.hmr.md)
 
 <a id="p-3-2-5"></a>
 
-## 3.2.5 生产构建：动态分块、Tree Shaking与压缩
+## 3.2.5 生产构建：动态分块、Tree Shaking 与压缩
 
-给任务板按需统计模块检查真实chunk与首次消费请求，并判断是否值得分割。
+**查看文件**：`src/domain/statistics.ts`、`src/main.ts`、`scripts/check-build.mjs`。运行 `pnpm build && pnpm verify:build`，检查统计模块的独立按需 chunk 及未用纯导出的 Tree Shaking 结果。
 
 验收：
 
-- [ ] 构建生成独立按需JS，按钮首次点击后实际加载并运行。
-- [ ] 明确本例纯导出被删，不宣称所有副作用/依赖都自动安全裁剪。
+- [ ] 验证构建产出独立统计 chunk，且仅在首次点击统计按钮时于 Network 加载并执行。
+- [ ] 确认未使用的纯导出哨兵已从产物移除，同时说明带副作用模块为何不能盲目裁剪。
 
 [理论](../../1-notes/03-engineering/3.2-build-tools/3.2.5.code-splitting-tree-shaking.md) · [示例](../../2-examples/03-engineering/3.2-build-tools/3.2.5.code-splitting-tree-shaking-demo.md) · [独立练习](../../3-exercises/03-engineering/3.2-build-tools/3.2.5.code-splitting-tree-shaking.md)
 
@@ -151,64 +153,64 @@
 
 ## 3.2.6 Source Map：生成代码与源码的映射
 
-为任务板决定开发/生产map策略，写明哪些产物公开、错误诊断如何取得映射。
+**查看文件**：`vite.config.ts`、`scripts/check-build.mjs`。核对任务板采用的 `sourcemap: 'hidden'` 策略，说明开发与生产环境下 `.map` 文件的生成、上传与访问控制边界。
 
 验收：
 
-- [ ] 实际产物map可解析且mappings非空，能区分生成/发布/消费。
-- [ ] 不声称hidden防止下载，不把映射当运行时校验。
+- [ ] 确认构建产出有效 `.js.map`（`mappings` 非空）且公开 JS 中不含 `sourceMappingURL=` 注释。
+- [ ] 解释 `hidden` 只是去掉自动定位注释、仍需部署层阻止公开访问 `.map`。
 
 [理论](../../1-notes/03-engineering/3.2-build-tools/3.2.6.source-map.md) · [示例](../../2-examples/03-engineering/3.2-build-tools/3.2.6.source-map-demo.md) · [独立练习](../../3-exercises/03-engineering/3.2-build-tools/3.2.6.source-map.md)
 
 <a id="p-3-2-7"></a>
 
-## 3.2.7 Web构建与移动构建：职责相似，机制不同
+## 3.2.7 Web 构建与移动构建：职责相似，机制不同
 
-给任务板画四栏：类型/构建/质量/测试；用移动经验解释共同目标，并写出至少三项Web特有边界。
+**查看文件**：`package.json`、`vite.config.ts`、`tsconfig.json`。为任务板画出“类型 / 构建 / 质量 / 测试”四栏工具链，对照你熟悉的 Gradle / Xcode / Flutter 列出至少 3 项 Web 特有边界。
 
 验收：
 
-- [ ] 能解释浏览器资源URL、开发服务器和生产静态资源的关系。
-- [ ] 类比说明职责与差异，不宣称移动工具或真实部署实测。
+- [ ] 解释浏览器资源 URL、Vite 开发服务器与 `dist/` 静态部署产物三者的关系。
+- [ ] 明确类比覆盖职责相似点与分发/运行机制差异，不将本地静态构建等同于生产发布验收。
 
 [理论](../../1-notes/03-engineering/3.2-build-tools/3.2.7.vite-webpack-gradle-xcode-build.md) · [示例](../../2-examples/03-engineering/3.2-build-tools/3.2.7.vite-webpack-gradle-xcode-build-demo.md) · [独立练习](../../3-exercises/03-engineering/3.2-build-tools/3.2.7.vite-webpack-gradle-xcode-build.md)
 
 <a id="p-3-3-1"></a>
 
-## 3.3.1 TypeScript解决什么问题与类型擦除
+## 3.3.1 TypeScript 解决什么问题与类型擦除
 
-审查任务板模型与unknown解码边界，指出哪些错误由tsc发现、哪些必须运行时拒绝。
+**查看文件**：`src/domain/model.ts`、`src/services/load-tasks.ts`、`public/fixtures/invalid.json`。审查任务板静态类型与运行时解码的分工，标明哪些错误由 `tsc` 拦截、哪些必须由运行时代码拒绝。
 
 验收：
 
-- [ ] 错误任务字段能被类型检查拒绝。
-- [ ] 合法JSON但字段类型错误仍被解码器拒绝，未将as当验证。
+- [ ] 在副本中传入错误字段类型能被 `pnpm typecheck` 拒绝。
+- [ ] 合法 JSON 但结构不符（如 `invalid.json`）在运行时仍被解码器拒绝，不使用 `as` 跳过校验。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.1.typescript-ide.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.1.typescript-ide-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.1.typescript-ide.md)
 
 <a id="p-3-3-2"></a>
 
-## 3.3.2 基础类型、unknown、元组与enum
+## 3.3.2 基础类型、unknown、元组与 enum
 
-为任务板id、标题、完成状态和筛选条件写准确类型，评估用字面量联合而非强引enum。
+**查看文件**：`src/domain/model.ts`。审查任务板的 `id`、标题、完成状态与筛选类型定义，说明为何优先使用字面量联合而非强行引入 `enum`。
 
 验收：
 
-- [ ] 字段类型与运行期协议一致，坏字段被拒绝。
-- [ ] 区分null、undefined与空字符串，不因类型注解隐藏缺失状态。
+- [ ] 各字段类型与 JSON fixture 协议严格对应，坏字段被运行时守卫拦截。
+- [ ] 明确区分 `null`、`undefined` 与空字符串，不靠宽松类型掩盖缺失值。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.2.string.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.2.string-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.2.string.md)
 
 <a id="p-3-3-3"></a>
 
-## 3.3.3 interface与type：结构契约和声明合并
+## 3.3.3 interface 与 type：结构契约和声明合并
 
-整理任务板的Task与Filter契约，区分服务端字段、UI派生字段，避免把所有扩展塞进同一可选接口。
+**查看文件**：`src/domain/model.ts`、`src/main.ts`。梳理任务板的 `ReadingTask` 与筛选契约，区分接口返回字段与 UI 派生字段，避免把无关可选属性堆进同一个大接口。
 
 验收：
 
-- [ ] 能说明interface/type各自用途且类型检查通过。
-- [ ] 没有依赖类型注解自动过滤外部未知字段。
+- [ ] 清晰说明任务板中 `interface` 与 `type` 各自适用场景并通过 `pnpm typecheck`。
+- [ ] 说明结构类型不会在运行时自动剔除接口返回的多余未知字段。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.3.interface.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.3.interface-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.3.interface.md)
 
@@ -216,12 +218,12 @@
 
 ## 3.3.4 联合、交叉与可辨识状态
 
-审查任务板加载/失败/成功分支，若多个布尔标志能形成矛盾状态，在副本用判别联合整理。
+**查看文件**：`src/main.ts`（页面加载/失败/成功状态联合）。审查任务板状态流转，并在副本新增一个状态分支验证 `switch + never` 穷尽检查。
 
 验收：
 
-- [ ] 每个状态只能访问自己的数据。
-- [ ] 新增状态能暴露遗漏分支，错误输入仍有运行时处理。
+- [ ] 每个状态分支只允许访问属于该状态的字段，杜绝 `loading: true` 与 `error: "..."` 并存。
+- [ ] 新增分支时 `tsc` 能标出遗漏处理处，且运行时异常输入仍有兜底。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.4.item-3-3-4.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.4.item-3-3-4-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.4.item-3-3-4.md)
 
@@ -229,25 +231,25 @@
 
 ## 3.3.5 泛型约束与常用工具类型
 
-给任务板的按id查询或摘要映射保留输入/输出类型关系；仅在确有复用时抽出泛型。
+**查看文件**：`src/domain/model.ts`、`src/domain/statistics.ts`。在副本中为任务板写出按 `id` 查询或摘要映射函数，合理使用泛型约束及 `Pick`/`Omit`，避免过度抽象。
 
 验收：
 
-- [ ] 不存在id的结果显式处理。
-- [ ] Partial/Pick/Omit只约束类型，更新与序列化逻辑仍真实实现。
+- [ ] 查询不到 `id` 时返回 `T | undefined` 并由调用方显式处理，不用非空断言掩盖。
+- [ ] 确认 `Partial`/`Pick`/`Omit` 只作用于类型层，真实对象裁剪或校验仍由运行代码完成。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.5.extends.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.5.extends-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.5.extends.md)
 
 <a id="p-3-3-6"></a>
 
-## 3.3.6 断言、类型守卫与unknown数据入口
+## 3.3.6 断言、类型守卫与 unknown 数据入口
 
-为任务板fetch得到的unknown数据设计解码及反例测试，避免把响应直接断言为Task[]。
+**查看文件**：`src/services/load-tasks.ts`、`tests/integration/load-tasks.test.ts`。阅读任务板对 `fetch` 返回 `unknown` 数据的解码守卫，并在副本补一条非法字段结构测试。
 
 验收：
 
-- [ ] 合法JSON但字段错误也被拒绝。
-- [ ] 数据进入UI前完成校验，没有把tsc通过当服务端可信。
+- [ ] 合法 JSON 但缺失字段或类型错误的输入被守卫拒绝并给出清晰错误。
+- [ ] 数据进入 UI 渲染前已完成运行时收窄，不直接写 `data as Task[]`。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.6.typeof.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.6.typeof-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.6.typeof.md)
 
@@ -255,77 +257,77 @@
 
 ## 3.3.7 函数参数、返回值与回调契约
 
-为任务板筛选、解码和测试fetch替身定义函数契约，保留真实的异步与失败行为。
+**查看文件**：`src/domain/model.ts`、`src/services/load-tasks.ts`、`tests/integration/load-tasks.test.ts`。审查任务板筛选函数、异步加载函数与测试 `fetch` 替身的签名契约。
 
 验收：
 
-- [ ] 替身与生产函数输入输出契约一致。
-- [ ] 没有把Promise当同步结果使用，错误不被无意吞掉。
+- [ ] 测试替身与生产 `fetch` 依赖签名保持一致，参数类型不靠 `any` 绕过。
+- [ ] 异步函数正确返回并 `await Promise<T>`，失败路径不被意外吞掉。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.7.item-3-3-7.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.7.item-3-3-7-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.7.item-3-3-7.md)
 
 <a id="p-3-3-8"></a>
 
-## 3.3.8 类修饰符、readonly与#private的边界
+## 3.3.8 类修饰符、readonly 与 `#private` 的边界
 
-评估任务板状态是否确需class；在独立分支比较纯函数与实例封装，不为修饰符重写主工程。
+**查看文件**：`src/domain/model.ts`。评估任务板为何用纯函数 + `readonly` 数据建模而非 `class`，对比 TS `private` 编译期约束与 JS `#private` 运行期封装的差异。
 
 验收：
 
-- [ ] 能清楚列出编译期与运行期限制。
-- [ ] 主工程没有用private/readonly承担认证或数据校验。
+- [ ] 准确列出 `private`、`readonly`（编译期）与 `#private`（运行期）的边界差异。
+- [ ] 确认任务板未把类型修饰符当作权限校验或防篡改手段。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.8.public.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.8.public-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.8.public.md)
 
 <a id="p-3-3-9"></a>
 
-## 3.3.9 ES模块、type-only import与声明文件
+## 3.3.9 ES 模块、type-only import 与声明文件
 
-审查任务板domain类型的type-only导入和实际函数导入，检查产物/声明与运行模块是否一致。
+**查看文件**：`src/main.ts`、`src/services/load-tasks.ts`、`tsconfig.json`。审查任务板中的 `import type` 与值导入区分，检查 `verbatimModuleSyntax` 下的产物行为。
 
 验收：
 
-- [ ] 类型导入不残留成错误运行时依赖。
-- [ ] 新增第三方声明前先确认真实库及其导出存在。
+- [ ] 纯类型导入使用 `import type`，构建产物中不残留无效运行时导入。
+- [ ] 说明编写第三方 `.d.ts` 前必须核对真实运行模块存在对应导出。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.9..d.ts.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.9..d.ts-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.9..d.ts.md)
 
 <a id="p-3-3-10"></a>
 
-## 3.3.10 strict、target、module与paths
+## 3.3.10 strict、target、module 与 paths
 
-核对任务板tsconfig与Vite alias的一致性，并分别运行typecheck、build和产物浏览器验证。
+**查看文件**：`tsconfig.json`、`tsconfig.node.json`、`vite.config.ts`。核对任务板浏览器源码与 Node 配置文件拆分两套 `tsconfig` 的原因，以及别名解析的一致性。
 
 验收：
 
-- [ ] 相同别名在检查器和构建器都解析。
-- [ ] target没有被当polyfill，生产构建成功不替代类型检查。
+- [ ] 确认同一 alias 在 `tsconfig.json` 与 `vite.config.ts` 中解析一致，`pnpm typecheck` 与 `pnpm build` 均通过。
+- [ ] 解释 `target` 与运行期 polyfill 的区别，以及为何不把 `vite build` 当作类型检查。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.10.tsconfig.json.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.10.tsconfig.json-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.10.tsconfig.json.md)
 
 <a id="p-3-3-11"></a>
 
-## 3.3.11 Vue Props、事件与composable类型预告
+## 3.3.11 Vue Props、事件与 composable 类型预告
 
-主任务板是原生TS；在独立副本定义Vue卡片契约和composable返回类型，为阶段4迁移准备，不冒称主项目已有Vue UI。
+**查看文件**：`src/domain/model.ts`（并对照 `3.3-typescript/src/experiments.ts`）。主任务板采用原生 TS；在独立副本基于任务板 `ReadingTask` 模型定义 Vue 卡片 Props/Emits 与 composable 返回类型，为阶段 4 迁移做桥接。
 
 验收：
 
-- [ ] Props/事件/返回值经类型检查。
-- [ ] 明确Vue片段仅桥接，React不作为本阶段先修。
+- [ ] 卡片 Props、`toggle` 事件和 composable 返回类型均通过 `tsc` 检查，错误传参被拒绝。
+- [ ] 明确该片段为阶段 4 Vue 迁移桥接，不虚构主任务板已接入 Vue UI。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.11.react-vue-ts-props.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.11.react-vue-ts-props-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.11.react-vue-ts-props.md)
 
 <a id="p-3-3-12"></a>
 
-## 3.3.12 TypeScript、Dart与Kotlin：可迁移经验和边界
+## 3.3.12 TypeScript、Dart 与 Kotlin：可迁移经验和边界
 
-写任务板从移动经验迁移的三条注意事项，分别指向实际解码、状态和编译配置代码。
+**查看文件**：`src/services/load-tasks.ts`、`src/main.ts`、`tsconfig.json`。结合任务板源码写出 3 条从 Dart/Kotlin 迁移到 TypeScript 的核心注意点，每条指向具体文件与代码行。
 
 验收：
 
-- [ ] 每条差异有具体代码或输入证明。
-- [ ] 没有将类型、存储或前端权限作为可信后端保障。
+- [ ] 每条差异均给出任务板中的具体代码或测试输入作为依据（如运行时解码、判别联合、`strict` 配置）。
+- [ ] 明确区分前端类型检查、本地存储与后端可信授权边界。
 
 [理论](../../1-notes/03-engineering/3.3-typescript/3.3.12.typescript-dart-kotlin.md) · [示例](../../2-examples/03-engineering/3.3-typescript/3.3.12.typescript-dart-kotlin-demo.md) · [独立练习](../../3-exercises/03-engineering/3.3-typescript/3.3.12.typescript-dart-kotlin.md)
 
@@ -333,12 +335,12 @@
 
 ## 3.4.1 ESLint：用 flat config 检查代码质量
 
-现有任务板已有 flat config。复制项目，增加 no-debugger 规则并用一个会失败的临时源文件证明脚本覆盖 src；修复后保留成功记录。
+**查看文件**：`eslint.config.mjs`、`package.json`。在任务板副本的 `src/` 中临时插入 `debugger;`，验证 `pnpm lint` 按规则名报错并阻止通过，移除后复验。
 
 验收：
 
-- [ ] pnpm lint 对 debugger 返回非零且指出规则名
-- [ ] 移除 debugger 后 lint 与 typecheck 均通过
+- [ ] `pnpm lint` 对 `debugger` 返回非零退出码并明确指出 `no-debugger` 规则名。
+- [ ] 清理后 `pnpm lint` 与 `pnpm typecheck` 均通过。
 
 [理论](../../1-notes/03-engineering/3.4-code-quality/3.4.1.eslint.md) · [示例](../../2-examples/03-engineering/3.4-code-quality/3.4.1-eslint/README.md) · [独立练习](../../3-exercises/03-engineering/3.4-code-quality/3.4.1.eslint.md)
 
@@ -346,12 +348,12 @@
 
 ## 3.4.2 Prettier：统一排版并用 check 阻止漂移
 
-现有任务板已有 format:check。副本故意制造一个排版差异，证明 check 不改源码，再格式化并通过功能测试。
+**查看文件**：`.prettierrc.json`、`.prettierignore`、`package.json`。在副本制造一处排版漂移，验证 `pnpm format:check` 只报错不改文件，再格式化并重跑测试。
 
 验收：
 
-- [ ] check 第一次失败且没有改写文件
-- [ ] write 后 check 通过，业务测试仍通过
+- [ ] `format:check` 首次返回非零且源码内容保持原样未被改写。
+- [ ] 执行格式化后 `format:check` 与业务测试全部通过。
 
 [理论](../../1-notes/03-engineering/3.4-code-quality/3.4.2.prettier.md) · [示例](../../2-examples/03-engineering/3.4-code-quality/3.4.2-prettier/README.md) · [独立练习](../../3-exercises/03-engineering/3.4-code-quality/3.4.2.prettier.md)
 
@@ -359,12 +361,12 @@
 
 ## 3.4.3 EditorConfig：约定编辑器缩进、换行与编码
 
-现有任务板有基础 EditorConfig。副本增加 Markdown 专用 section，解释为什么代码缩进与 Markdown 尾空格需要不同策略。
+**查看文件**：`.editorconfig`、`.prettierrc.json`。在副本为 `.editorconfig` 增加 `[*.md]` 段落，解释代码文件与 Markdown 尾随空格策略差异以及与 Prettier 的配合次序。
 
 验收：
 
-- [ ] 能解释 root 和 section 的匹配/覆盖次序
-- [ ] 支持工具读到四空格，根配置保持两空格且排版检查通过
+- [ ] 能说清 `root = true` 与各节（`[*]`、`[*.md]`）自上而下的覆盖顺序。
+- [ ] 验证配置与 Prettier 无冲突且 `pnpm format:check` 通过。
 
 [理论](../../1-notes/03-engineering/3.4-code-quality/3.4.3.editorconfig.md) · [示例](../../2-examples/03-engineering/3.4-code-quality/3.4.3-editorconfig/README.md) · [独立练习](../../3-exercises/03-engineering/3.4-code-quality/3.4.3.editorconfig.md)
 
@@ -372,12 +374,12 @@
 
 ## 3.4.4 Husky + lint-staged：在暂存文件上执行提交前检查
 
-主任务板不安装真实 hooks。阅读隔离验证，另建临时 Git 仓库重复“暂存错误—阻止—修复—提交”，记录主项目未受影响。
+**查看文件**：对照 `3.5 quality-lab/verify-tools.mjs`。主任务板不修改本仓库 Git hooks；在独立临时 Git 仓库完整演练“暂存错误文件 → `pre-commit` 拦截 → 修复重暂存 → 提交成功”。
 
 验收：
 
-- [ ] 坏暂存内容阻止提交且出现实际 ESLint 规则名
-- [ ] 修复并重新 git add 后成功；主仓库 hooksPath 未改变
+- [ ] 错误暂存代码成功阻断提交并输出具体 ESLint 规则名。
+- [ ] 修复后重新 `git add` 可顺利提交，且本知识库 `core.hooksPath` 未被改动。
 
 [理论](../../1-notes/03-engineering/3.4-code-quality/3.4.4.husky.md) · [示例](../../2-examples/03-engineering/3.4-code-quality/3.4.4-husky/README.md) · [独立练习](../../3-exercises/03-engineering/3.4-code-quality/3.4.4.husky.md)
 
@@ -385,12 +387,12 @@
 
 ## 3.4.5 Conventional Commits：写清变更类型、范围与破坏性变化
 
-基于任务板的一次真实副本改动撰写提交说明；若只练习文案无需提交真实仓库，另提供一次破坏性 JSON 协议变化的示范消息。
+**查看文件**：围绕任务板一次副本功能或修复改动，撰写符合 Conventional Commits 规范的提交消息，并另写一条包含 `!` 与 `BREAKING CHANGE:` 迁移说明的 JSON 协议破坏性变更示范。
 
 验收：
 
-- [ ] feat/fix 类型与实际变更一致，描述说明结果
-- [ ] 不兼容变更使用 ! 或 BREAKING CHANGE 并说明迁移
+- [ ] `feat`/`fix` 等类型与实际改动范围一致，主题简洁描述结果。
+- [ ] 破坏性变更正确标注 `!` 或 `BREAKING CHANGE:` 并给出调用方迁移步骤。
 
 [理论](../../1-notes/03-engineering/3.4-code-quality/3.4.5.conventional-commits.md) · [示例](../../2-examples/03-engineering/3.4-code-quality/3.4.5-conventional-commits/README.md) · [独立练习](../../3-exercises/03-engineering/3.4-code-quality/3.4.5.conventional-commits.md)
 
@@ -398,12 +400,12 @@
 
 ## 3.4.6 Git ignore 与 npm 打包：分别核对跟踪范围和发布产物
 
-现有任务板是 private 应用而非待发布库。复制一个无秘密的最小包，在 dry-run 中核对 files 白名单，不把任务板直接 publish。
+**查看文件**：`.gitignore`、`package.json`（并对照 `3.4.6` 打包示例）。任务板为 `private` 应用，在隔离副本建一个无敏感数据的最小包，用 `npm pack --dry-run` 核对 `"files"` 白名单与 `.gitignore` 的分工。
 
 验收：
 
-- [ ] 说明已跟踪文件为何仍出现在 git ls-files
-- [ ] dry-run 产物符合白名单且无 config.demo、源码测试缓存
+- [ ] 说明已被 Git 跟踪的文件为何加入 `.gitignore` 后仍会出现在 `git ls-files`，并给出 `git rm --cached` 处理方法。
+- [ ] `dry-run` 产物清单严格符合 `"files"` 白名单，不含本地演示配置、源码测试缓存或敏感文件。
 
 [理论](../../1-notes/03-engineering/3.4-code-quality/3.4.6..gitignore.md) · [示例](../../2-examples/03-engineering/3.4-code-quality/3.4.6-.gitignore/README.md) · [独立练习](../../3-exercises/03-engineering/3.4-code-quality/3.4.6..gitignore.md)
 
@@ -411,12 +413,12 @@
 
 ## 3.5.1 测试分层：单元、组件与端到端如何配合
 
-为任务板写一页风险—测试层映射；复用已有单元与 E2E，并给尚未连接的真实后台明确标记未验证。
+**查看文件**：`tests/unit/model.test.ts`、`tests/integration/load-tasks.test.ts`、`tests/e2e/board.spec.ts`。为任务板写一份“核心风险 → 测试层级”映射表，标明哪些风险由单元/E2E 覆盖、哪些尚未接入真实后端。
 
 验收：
 
-- [ ] 至少列出一项必须真实浏览器观察的行为
-- [ ] mock 与真实后端、视口与真机的证据边界明确
+- [ ] 至少列出 1 项必须由真实浏览器 E2E 验证、jsdom 无法替代的行为（如真实布局溢出或网络失败恢复）。
+- [ ] 清晰区分 mock 契约测试与真实后端、桌面/窄视口模拟与真机测试的证据边界。
 
 [理论](../../1-notes/03-engineering/3.5-testing-basics/3.5.1.e2e.md) · [示例](../../2-examples/03-engineering/3.5-testing-basics/3.5.1-e2e/README.md) · [独立练习](../../3-exercises/03-engineering/3.5-testing-basics/3.5.1.e2e.md)
 
@@ -424,12 +426,12 @@
 
 ## 3.5.2 Vitest：边界断言、异步失败和依赖替身
 
-现有任务板已有解析测试。副本新增一个未覆盖的导入边界，先写失败测试再修复；新增服务接入需标为扩展，不能假称已有后台。
+**查看文件**：`tests/unit/model.test.ts`、`tests/integration/load-tasks.test.ts`、`src/services/load-tasks.ts`。在副本新增一个未覆盖的边界用例（先红后绿），测试异步异常捕获与 `fetch` 替身调用约束。
 
 验收：
 
-- [ ] 失败 Promise 被 await expect(...).rejects 捕获
-- [ ] HTTP失败时 json 未调用，成功路径结果保持原协议
+- [ ] 异步失败分支使用 `await expect(...).rejects.toThrow(...)` 正确等待并断言。
+- [ ] 验证 HTTP 非 2xx 时不会调用 `res.json()`，且成功路径契约保持不变。
 
 [理论](../../1-notes/03-engineering/3.5-testing-basics/3.5.2.vitest.md) · [示例](../../2-examples/03-engineering/3.5-testing-basics/3.5.2-vitest/README.md) · [独立练习](../../3-exercises/03-engineering/3.5-testing-basics/3.5.2.vitest.md)
 
@@ -437,12 +439,12 @@
 
 ## 3.5.3 Vue Test Utils：挂载 Vue 3 组件并验证 props/emits
 
-原生任务板不已有 Vue UI。使用隔离 lab 的 TaskButton 作为组件测试支线，在副本增加 disabled 契约和正常/禁用测试，不给主任务板硬接Vue。
+**查看文件**：对照 `3.5 quality-lab/src/TaskButton.ts` 与 `tests/component.test.ts`。主任务板无 Vue UI；在 `quality-lab` 副本为 `TaskButton` 扩展 `disabled` 契约并编写正常点击与禁用态测试。
 
 验收：
 
-- [ ] 正常点击发一次合法 id，禁用状态不发事件
-- [ ] props 更新后按钮 aria-pressed 正确且挂载被清理
+- [ ] 正常点击触发一次带合法 `id` 的事件，禁用态点击不触发事件。
+- [ ] `setProps` 更新后 `aria-pressed` 同步更新，且挂载实例在用例结束后自动清理。
 
 [理论](../../1-notes/03-engineering/3.5-testing-basics/3.5.3.react-testing-library.md) · [示例](../../2-examples/03-engineering/3.5-testing-basics/3.5.3-react-testing-library/README.md) · [独立练习](../../3-exercises/03-engineering/3.5-testing-basics/3.5.3.react-testing-library.md)
 
@@ -450,12 +452,12 @@
 
 ## 3.5.4 Playwright：用可访问定位和条件等待验收用户流程
 
-任务板已有浏览器脚本；副本按现有表单真实标签增加一次失败后纠正成功的流程，在两视口通过，不用固定等待掩盖错误。
+**查看文件**：`playwright.config.ts`、`tests/e2e/board.spec.ts`。在任务板副本中用 `getByRole`/`getByLabel` 增加一条“触发失败 → 纠正并成功恢复”的端到端用例，并在 390px 与 1440px 两视口跑通。
 
 验收：
 
-- [ ] 使用 label/role 定位和可重试断言，不使用固定 sleep
-- [ ] 390与1440视口的成功/失败恢复流程均可独立重跑
+- [ ] 全程使用语义定位（`role`/`label`）与 Web-First 自动等待断言，不使用固定 `waitForTimeout`。
+- [ ] 在 `390px` 与 `1440px` 视口下均可稳定独立重跑通过。
 
 [理论](../../1-notes/03-engineering/3.5-testing-basics/3.5.4.playwright.md) · [示例](../../2-examples/03-engineering/3.5-testing-basics/3.5.4-playwright/README.md) · [独立练习](../../3-exercises/03-engineering/3.5-testing-basics/3.5.4.playwright.md)
 
@@ -463,11 +465,11 @@
 
 ## 3.5.5 覆盖率与测试边界：用报告发现遗漏而非追逐数字
 
-读取任务板自身 coverage 报告，写明实际分母、主要漏测风险；副本新增一个真实边界测试，不套用 lab 的百分比到任务板。
+**查看文件**：`vitest.config.ts`、`src/domain/model.ts`、`src/services/load-tasks.ts`。运行任务板覆盖率检查，核对 `coverage.include` 分母范围，并在副本补充一条真实漏测边界用例。
 
 验收：
 
-- [ ] 未import目标模块仍出现在报告分母
-- [ ] 能指出一个高覆盖率但错误断言/缺失需求的反例
+- [ ] 说明 `coverage.include` 如何影响分母（确保未被 `import` 的目标源文件也计入分母）。
+- [ ] 结合具体代码指出一个“高行覆盖率但漏掉分支或断言无效”的反例。
 
 [理论](../../1-notes/03-engineering/3.5-testing-basics/3.5.5.item-3-5-5.md) · [示例](../../2-examples/03-engineering/3.5-testing-basics/3.5.5-item-3-5-5/README.md) · [独立练习](../../3-exercises/03-engineering/3.5-testing-basics/3.5.5.item-3-5-5.md)
